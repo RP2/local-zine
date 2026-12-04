@@ -50,6 +50,29 @@ test('renders the sheet, selects pages, and makes no external requests', async (
   expect(external).toEqual([]);
 });
 
+test('switches between US Letter and A4', async ({ page }) => {
+  await page.goto('/');
+
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'US Letter' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'A4' }).click();
+  await expect(page.getByRole('button', { name: 'A4' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  await expect
+    .poll(async () => {
+      const box = await canvas.boundingBox();
+      return box ? box.width / box.height : 0;
+    })
+    .toBeCloseTo(297 / 210, 2);
+});
+
 test.describe('short desktop', () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 

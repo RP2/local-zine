@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { createDefaultManifest } from '../core/schema';
-  import type { PageId } from '../core/schema';
+  import { PAPER_SIZES, createDefaultManifest } from '../core/schema';
+  import type { PageId, PaperSize } from '../core/schema';
   import Inspector from './Inspector.svelte';
   import PanelStrip from './PanelStrip.svelte';
   import SheetCanvas from './SheetCanvas.svelte';
@@ -10,13 +10,13 @@
   let leftOpen = $state(false);
   let rightOpen = $state(false);
 
-  const paperLabel = $derived(
-    manifest.paper === 'letter' ? 'US Letter' : 'A4',
-  );
-
   function select(page: PageId) {
     selected = page;
     leftOpen = false;
+  }
+
+  function setPaper(paper: PaperSize) {
+    manifest.paper = paper;
   }
 
   function toggle(side: 'left' | 'right') {
@@ -45,8 +45,22 @@
   <header class="editor-bar">
     <div class="identity">
       <h1>Local Zine</h1>
-      <span class="meta">{paperLabel} · landscape</span>
+      <span class="meta">landscape</span>
     </div>
+
+    <div class="paper-toggle" role="group" aria-label="Paper size">
+      {#each PAPER_SIZES as paper}
+        <button
+          type="button"
+          class:active={manifest.paper === paper}
+          aria-pressed={manifest.paper === paper}
+          onclick={() => setPaper(paper)}
+        >
+          {paper === 'letter' ? 'US Letter' : 'A4'}
+        </button>
+      {/each}
+    </div>
+
     <nav aria-label="Project">
       <a href="/proof">Fold guide</a>
     </nav>
@@ -140,6 +154,41 @@
 
   .editor-bar nav {
     font-size: 0.875rem;
+  }
+
+  .paper-toggle {
+    display: inline-flex;
+    border: 1px solid var(--line);
+  }
+
+  .paper-toggle button {
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .paper-toggle button:last-child {
+    border-right: 0;
+  }
+
+  .paper-toggle button:hover,
+  .paper-toggle button.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .paper-toggle button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   .editor-grid {
