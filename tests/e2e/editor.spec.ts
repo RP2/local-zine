@@ -236,4 +236,28 @@ test.describe('narrow screen', () => {
       .click();
     await expect(inspector).toContainText('Front cover');
   });
+
+  test('imports a photo into a top-row page', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    await page.getByRole('button', { name: 'Open pages panel' }).click();
+    await page
+      .getByRole('navigation', { name: 'Pages' })
+      .getByRole('button', { name: /Page 6/ })
+      .click();
+
+    await page
+      .getByRole('button', { name: 'Open page settings panel' })
+      .click();
+    await page
+      .locator('input[type=file]')
+      .setInputFiles('tests/fixtures/photo.jpg');
+
+    const inspector = page.getByRole('complementary', {
+      name: 'Selected page',
+    });
+    await expect(inspector).toContainText('Page 6');
+    await expect(inspector).toContainText('600 × 400 px');
+  });
 });

@@ -106,11 +106,7 @@
         <button type="button" class="button" onclick={onresetpan}>
           Reset pan
         </button>
-        <button
-          type="button"
-          class="button danger"
-          onclick={onremovephoto}
-        >
+        <button type="button" class="button" onclick={onremovephoto}>
           Remove
         </button>
       </div>
@@ -247,24 +243,17 @@
     flex: 1 1 auto;
   }
 
-  .danger {
-    border-color: var(--cut);
-    color: var(--cut);
-  }
-
-  .danger:hover {
-    background: var(--cut);
-    color: var(--paper);
-  }
-
   .photo > .button {
     width: 100%;
   }
 
   .error {
     margin: 0.6rem 0 0;
-    color: var(--cut);
+    padding-left: 0.5rem;
+    border-left: 2px solid var(--line);
+    color: var(--ink);
     font-size: 0.8125rem;
+    font-weight: 600;
   }
 
   .hint {

@@ -27,6 +27,8 @@
   }
 
   async function addPhoto(page: PageId, file: File) {
+    if (importing) return;
+
     importError = '';
     importing = true;
 
