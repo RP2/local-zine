@@ -43,9 +43,10 @@ Editor shell:
 - Full viewport height. Top bar, then the three-pane body, then the footer.
   The page itself never scrolls on desktop; side panes scroll internally.
 - Three columns: page rail, sheet, inspector.
-- Under 900px: the sheet fills the viewport. The rail and inspector become
-  left and right off-canvas drawers. Edge tab arrows open them, a backdrop or
-  Escape closes them, and choosing a page closes the left drawer.
+- Under 900px: the sheet rotates 90 degrees to use the tall viewport. The rail
+  and inspector become left and right off-canvas drawers, opened by bottom-edge
+  "Pages" and "Info" tabs. A backdrop or Escape closes them, and choosing a
+  page closes the left drawer.
 - The canvas fits the largest box with the sheet aspect ratio at device pixel
   ratio, so cut and fold lines stay visible at every size.
 - Minimum target size: 44px. Never rely on hover alone.

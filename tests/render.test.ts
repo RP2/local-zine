@@ -112,20 +112,42 @@ describe('sheet renderer', () => {
     });
   });
 
-  it('draws a border and a safe margin for all eight panels', () => {
-    const { ctx } = render();
+  it('draws the sheet border and a safe margin for all eight panels', () => {
+    const { ctx, sheet } = render();
 
-    expect(ctx.strokes).toHaveLength(16);
+    expect(ctx.strokes).toHaveLength(9);
 
-    const borders = ctx.strokes.filter((call) => call.dash.length === 0);
+    const border = ctx.strokes.find((call) => call.dash.length === 0);
     const margins = ctx.strokes.filter((call) => call.dash.length > 0);
 
-    expect(borders).toHaveLength(8);
+    expect(border).toMatchObject({
+      x: 0,
+      y: 0,
+      width: sheet.widthMm,
+      height: sheet.heightMm,
+      style: SHEET_COLORS.ink,
+    });
     expect(margins).toHaveLength(8);
+  });
 
-    for (const call of borders) {
-      expect(call.style).toBe(SHEET_COLORS.ink);
-    }
+  it('draws solid column dividers but leaves the centre to the fold', () => {
+    const { ctx, sheet } = render();
+
+    const verticals = ctx.lines.filter(
+      (call) =>
+        call.style === SHEET_COLORS.ink &&
+        call.points.length === 2 &&
+        Math.abs(call.points[0].x - call.points[1].x) < 1e-9,
+    );
+
+    expect(verticals).toHaveLength(2);
+
+    const xs = verticals
+      .map((call) => call.points[0].x)
+      .sort((a, b) => a - b);
+
+    expect(xs[0]).toBeCloseTo(sheet.widthMm / 4, 10);
+    expect(xs[1]).toBeCloseTo((sheet.widthMm * 3) / 4, 10);
   });
 
   it('cuts the middle half at the sheet centre', () => {
@@ -161,6 +183,8 @@ describe('sheet renderer', () => {
 
     expect(horizontal).toBeDefined();
     expect(vertical).toBeDefined();
+    expect(horizontal?.dash.length).toBeGreaterThan(0);
+    expect(vertical?.dash.length).toBeGreaterThan(0);
   });
 
   it('tints the selected panel without moving its border', () => {

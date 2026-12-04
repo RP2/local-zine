@@ -64,40 +64,40 @@
     <div id="page-pane" class="pane pane-right" class:open={rightOpen}>
       <Inspector {manifest} {selected} />
     </div>
-  </div>
 
-  <button
-    class="drawer-tab tab-left"
-    type="button"
-    aria-label={leftOpen ? 'Close pages panel' : 'Open pages panel'}
-    aria-expanded={leftOpen}
-    aria-controls="pages-pane"
-    onclick={() => toggle('left')}
-  >
-    <span aria-hidden="true">{leftOpen ? '‹' : '›'}</span>
-  </button>
-
-  <button
-    class="drawer-tab tab-right"
-    type="button"
-    aria-label={rightOpen
-      ? 'Close page settings panel'
-      : 'Open page settings panel'}
-    aria-expanded={rightOpen}
-    aria-controls="page-pane"
-    onclick={() => toggle('right')}
-  >
-    <span aria-hidden="true">{rightOpen ? '›' : '‹'}</span>
-  </button>
-
-  {#if leftOpen || rightOpen}
     <button
-      class="backdrop"
+      class="drawer-tab tab-left"
       type="button"
-      aria-label="Close panels"
-      onclick={closeDrawers}
-    ></button>
-  {/if}
+      aria-label={leftOpen ? 'Close pages panel' : 'Open pages panel'}
+      aria-expanded={leftOpen}
+      aria-controls="pages-pane"
+      onclick={() => toggle('left')}
+    >
+      Pages
+    </button>
+
+    <button
+      class="drawer-tab tab-right"
+      type="button"
+      aria-label={rightOpen
+        ? 'Close page settings panel'
+        : 'Open page settings panel'}
+      aria-expanded={rightOpen}
+      aria-controls="page-pane"
+      onclick={() => toggle('right')}
+    >
+      Info
+    </button>
+
+    {#if leftOpen || rightOpen}
+      <button
+        class="backdrop"
+        type="button"
+        aria-label="Close panels"
+        onclick={closeDrawers}
+      ></button>
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -143,10 +143,11 @@
   }
 
   .editor-grid {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr) 17rem;
+    grid-template-columns: 16rem minmax(0, 1fr) 16rem;
   }
 
   .pane {
@@ -165,12 +166,10 @@
   }
 
   .stage {
-    display: grid;
-    place-items: center;
+    position: relative;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    padding: 0.75rem;
   }
 
   .drawer-tab {
@@ -184,10 +183,11 @@
   @media (max-width: 900px) {
     .editor-grid {
       grid-template-columns: minmax(0, 1fr);
+      overflow: hidden;
     }
 
     .pane {
-      position: fixed;
+      position: absolute;
       top: 0;
       bottom: 0;
       z-index: 20;
@@ -216,19 +216,20 @@
 
     .drawer-tab {
       display: flex;
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
+      position: absolute;
+      bottom: 0.75rem;
       z-index: 30;
-      width: 2.75rem;
+      min-width: 4.25rem;
       height: 2.75rem;
+      padding: 0 0.75rem;
       align-items: center;
       justify-content: center;
       border: 1px solid var(--line);
       background: var(--paper);
       color: var(--ink);
       font: inherit;
-      font-size: 1.35rem;
+      font-size: 0.8125rem;
+      font-weight: 700;
       line-height: 1;
       cursor: pointer;
     }
@@ -245,7 +246,7 @@
 
     .backdrop {
       display: block;
-      position: fixed;
+      position: absolute;
       inset: 0;
       z-index: 15;
       border: 0;

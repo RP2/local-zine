@@ -36,6 +36,11 @@ test('renders the sheet, selects pages, and makes no external requests', async (
   expect(ratio).toBeGreaterThan(1.25);
   expect(ratio).toBeLessThan(1.34);
 
+  const viewport = page.viewportSize();
+  expect(viewport).not.toBeNull();
+  const centreX = box!.x + box!.width / 2;
+  expect(Math.abs(centreX - viewport!.width / 2)).toBeLessThan(1);
+
   // The front cover sits in column 1, bottom row: 37.5% across, 75% down.
   await canvas.click({
     position: { x: box!.width * 0.375, y: box!.height * 0.75 },
@@ -43,6 +48,24 @@ test('renders the sheet, selects pages, and makes no external requests', async (
   await expect(inspector).toContainText('Front cover');
 
   expect(external).toEqual([]);
+});
+
+test.describe('short desktop', () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test('keeps the whole sheet above the footer', async ({ page }) => {
+    await page.goto('/');
+
+    const canvas = page.locator('canvas');
+    await expect(canvas).toBeVisible();
+
+    const sheet = await canvas.boundingBox();
+    const footer = await page.locator('.site-footer').boundingBox();
+    expect(sheet).not.toBeNull();
+    expect(footer).not.toBeNull();
+    expect(sheet!.y).toBeGreaterThanOrEqual(0);
+    expect(sheet!.y + sheet!.height).toBeLessThanOrEqual(footer!.y);
+  });
 });
 
 test.describe('narrow screen', () => {
@@ -63,6 +86,14 @@ test.describe('narrow screen', () => {
     expect(box).not.toBeNull();
     expect(box!.width).toBeLessThanOrEqual(390);
     expect(box!.height).toBeLessThanOrEqual(844);
+    expect(box!.width).toBeLessThan(box!.height);
+
+    const stage = await page.locator('.stage').boundingBox();
+    expect(stage).not.toBeNull();
+    const centreX = box!.x + box!.width / 2;
+    const centreY = box!.y + box!.height / 2;
+    expect(Math.abs(centreX - (stage!.x + stage!.width / 2))).toBeLessThan(2);
+    expect(Math.abs(centreY - (stage!.y + stage!.height / 2))).toBeLessThan(2);
 
     const overflow = await page.evaluate(() => {
       return (
@@ -95,5 +126,16 @@ test.describe('narrow screen', () => {
 
     await page.keyboard.press('Escape');
     await expect(inspector).toBeHidden();
+
+    // Rotated front cover: 25% across, 37.5% down in the rotated box.
+    const rotated = await canvas.boundingBox();
+    await canvas.click({
+      position: { x: rotated!.width * 0.25, y: rotated!.height * 0.375 },
+    });
+
+    await page
+      .getByRole('button', { name: 'Open page settings panel' })
+      .click();
+    await expect(inspector).toContainText('Front cover');
   });
 });

@@ -1,8 +1,10 @@
 import {
+  COLUMNS,
   IMPOSITION,
   SAFE_MARGIN_MM,
   cutLineMm,
   panelRectMm,
+  panelSizeMm,
   sheetSizeMm,
 } from './geometry';
 import type { PageId, ZineManifest } from './schema';
@@ -35,7 +37,7 @@ export const SHEET_COLORS = {
   paper: '#ffffff',
   ink: '#1a1a1a',
   safe: '#c9c3ba',
-  fold: '#8f8a83',
+  fold: '#7a756e',
   cut: '#b3261e',
   selection: '#f2efe8',
 } as const;
@@ -51,6 +53,7 @@ export function renderSheet(
 ): void {
   const { widthPx, heightPx, selected = null } = options;
   const sheet = sheetSizeMm(manifest.paper);
+  const panel = panelSizeMm(manifest.paper);
   const pxPerMm = widthPx / sheet.widthMm;
   const hairline = 1.5 / pxPerMm;
 
@@ -63,19 +66,15 @@ export function renderSheet(
   ctx.fillStyle = SHEET_COLORS.paper;
   ctx.fillRect(0, 0, sheet.widthMm, sheet.heightMm);
 
-  for (const panel of IMPOSITION) {
-    const rect = panelRectMm(manifest.paper, panel.col, panel.row);
+  for (const slot of IMPOSITION) {
+    if (selected !== slot.page) continue;
+    const rect = panelRectMm(manifest.paper, slot.col, slot.row);
+    ctx.fillStyle = SHEET_COLORS.selection;
+    ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+  }
 
-    if (selected === panel.page) {
-      ctx.fillStyle = SHEET_COLORS.selection;
-      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-    }
-
-    ctx.setLineDash([]);
-    ctx.strokeStyle = SHEET_COLORS.ink;
-    ctx.lineWidth = hairline;
-    ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
-
+  for (const slot of IMPOSITION) {
+    const rect = panelRectMm(manifest.paper, slot.col, slot.row);
     ctx.setLineDash([1.2, 1.2]);
     ctx.strokeStyle = SHEET_COLORS.safe;
     ctx.lineWidth = hairline * 0.75;
@@ -87,10 +86,23 @@ export function renderSheet(
     );
   }
 
-  // Fold axes run the full sheet. The cut is drawn over them, centered.
-  ctx.setLineDash([1, 1.2]);
-  ctx.strokeStyle = SHEET_COLORS.fold;
+  // Sheet edge and solid column dividers. The centre lines are folds, so they
+  // stay clear here and get the dotted treatment below.
+  ctx.setLineDash([]);
+  ctx.strokeStyle = SHEET_COLORS.ink;
   ctx.lineWidth = hairline;
+  ctx.strokeRect(0, 0, sheet.widthMm, sheet.heightMm);
+
+  for (let col = 1; col < COLUMNS; col += 1) {
+    const x = col * panel.widthMm;
+    if (Math.abs(x - sheet.widthMm / 2) < 1e-9) continue;
+    line(ctx, x, 0, x, sheet.heightMm);
+  }
+
+  // Fold axes run the full sheet. The cut is drawn over them, centered.
+  ctx.setLineDash([1.6, 1.6]);
+  ctx.strokeStyle = SHEET_COLORS.fold;
+  ctx.lineWidth = hairline * 1.1;
   line(ctx, 0, sheet.heightMm / 2, sheet.widthMm, sheet.heightMm / 2);
   line(ctx, sheet.widthMm / 2, 0, sheet.widthMm / 2, sheet.heightMm);
 
