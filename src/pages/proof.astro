@@ -40,9 +40,15 @@ const panels = [...IMPOSITION].sort(
     .proof-header {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem 1.5rem;
-      align-items: baseline;
+      gap: 0.75rem 1.5rem;
+      align-items: center;
+      justify-content: space-between;
       max-width: 70rem;
+    }
+
+    .proof-intro {
+      display: grid;
+      gap: 0.1rem;
     }
 
     .proof-header h1 {
@@ -55,6 +61,10 @@ const panels = [...IMPOSITION].sort(
       margin: 0;
       color: var(--muted);
       font-size: 0.95rem;
+    }
+
+    .proof-actions {
+      margin-left: auto;
     }
 
     .sheet {
@@ -138,18 +148,31 @@ const panels = [...IMPOSITION].sort(
     }
 
     @media print {
+      html,
       body {
+        width: 11in;
+        height: 8.5in;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        display: block;
         background: #fff;
       }
 
       .proof {
-        padding: 0;
         display: block;
+        height: 8.5in;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
       }
 
       .proof-header,
-      .guide-note {
-        display: none;
+      .proof-actions,
+      .guide-note,
+      .site-footer {
+        display: none !important;
       }
 
       .sheet {
@@ -157,17 +180,28 @@ const panels = [...IMPOSITION].sort(
         height: 8.5in;
         max-width: none;
         border: 0;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        break-after: avoid;
+        page-break-after: avoid;
       }
     }
   </style>
 
   <main class="proof">
     <header class="proof-header">
-      <h1>Fold proof — numbered sheet</h1>
-      <p>
-        Print landscape at 100 percent, single-sided, on US Letter. Cut only the
-        red slit, fold, then check the order.
-      </p>
+      <div class="proof-intro">
+        <h1>Fold proof — numbered sheet</h1>
+        <p>
+          Print landscape at 100 percent, single-sided, on US Letter. Cut only
+          the red slit, fold, then check the order.
+        </p>
+      </div>
+      <div class="proof-actions">
+        <button class="button" id="print-sheet" type="button">
+          Print sheet
+        </button>
+      </div>
     </header>
 
     <div class="sheet">
@@ -206,4 +240,9 @@ const panels = [...IMPOSITION].sort(
       Every page upright. Full steps are in <code>docs/FOLD.md</code>.
     </p>
   </main>
+
+  <script>
+    const printButton = document.getElementById('print-sheet');
+    printButton?.addEventListener('click', () => window.print());
+  </script>
 </Base>

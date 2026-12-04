@@ -1,12 +1,55 @@
+/* Local Zine visual system. See DESIGN.md.
+   Monochrome, square, system type. No decoration without information. */
+
 :root {
   color-scheme: light dark;
-  --ink: #16120f;
-  --paper: #fffdf8;
-  --muted: #6b625b;
-  --line: #cfc6bd;
-  --accent: #b03a2e;
-  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    Helvetica, Arial, sans-serif;
+
+  --ink: #1a1a1a;
+  --paper: #fff;
+  --muted: #666;
+  --line: var(--ink);
+  --line-soft: #d6d2cc;
+  --cut: #b3261e;
+  --focus: var(--ink);
+
+  --font:
+    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --mono: ui-monospace, "Roboto Mono", "SFMono-Regular", Menlo, Consolas,
+    monospace;
+  --radius: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8e8e8;
+    --paper: #111;
+    --muted: #888;
+    --line-soft: #333;
+    --focus: var(--ink);
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink: #000;
+    --paper: #fff;
+    --muted: #000;
+    --line: #000;
+    --line-soft: #000;
+    --focus: #000;
+  }
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root {
+    --ink: #fff;
+    --paper: #000;
+    --muted: #fff;
+    --line: #fff;
+    --line-soft: #fff;
+    --focus: #fff;
+  }
 }
 
 * {
@@ -16,6 +59,7 @@
 html,
 body {
   margin: 0;
+  padding: 0;
 }
 
 body {
@@ -24,23 +68,54 @@ body {
   flex-direction: column;
   background: var(--paper);
   color: var(--ink);
-  line-height: 1.5;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.18em;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--mono);
+  font-size: 0.9em;
 }
 
 .site-footer {
+  margin-top: auto;
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   justify-content: space-between;
-  padding: 1rem clamp(1rem, 4vw, 3rem);
-  border-top: 1px solid var(--line);
+  padding: 1rem clamp(1rem, 4vw, 2rem);
+  border-top: 1px solid var(--line-soft);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 .muted {
@@ -48,17 +123,30 @@ a {
 }
 
 .button {
-  display: inline-block;
-  padding: 0.6rem 1rem;
-  border: 1px solid var(--ink);
-  border-radius: 0.4rem;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }
 
 .button:hover {
   background: var(--ink);
   color: var(--paper);
+  text-decoration: none;
+}
+
+.button:active {
+  transform: translateY(1px);
 }
 
 .landing {
@@ -66,8 +154,10 @@ a {
   display: grid;
   align-content: center;
   gap: 0.75rem;
-  max-width: 42rem;
-  padding: 4rem clamp(1rem, 6vw, 3rem);
+  width: 100%;
+  max-width: 65ch;
+  margin: 0 auto;
+  padding: 4rem clamp(1rem, 6vw, 2rem);
 }
 
 .landing h1 {
@@ -77,8 +167,27 @@ a {
   letter-spacing: -0.03em;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+}
+
 @media print {
   .site-footer {
     display: none;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  a::after {
+    content: none;
   }
 }
