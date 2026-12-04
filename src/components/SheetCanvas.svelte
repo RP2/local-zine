@@ -1,21 +1,50 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { panelAtPointMm, sheetSizeMm } from '../core/geometry';
+  import type { ImportedMedia } from '../browser/media';
+  import {
+    panelAtPointMm,
+    panelRectMm,
+    sheetSizeMm,
+  } from '../core/geometry';
+  import { dragPan, layoutImage } from '../core/image';
   import { renderSheet } from '../core/render';
   import type { PageId, ZineManifest } from '../core/schema';
 
   interface Props {
     manifest: ZineManifest;
     selected: PageId;
+    media: Record<string, ImportedMedia>;
     onselect: (page: PageId) => void;
+    onpan: (page: PageId, panX: number, panY: number) => void;
+    onimport: (page: PageId, file: File) => void;
   }
 
-  let { manifest, selected, onselect }: Props = $props();
+  let {
+    manifest,
+    selected,
+    media,
+    onselect,
+    onpan,
+    onimport,
+  }: Props = $props();
+
+  interface DragState {
+    page: PageId;
+    pointerId: number;
+    startX: number;
+    startY: number;
+    panX: number;
+    panY: number;
+    slackX: number;
+    slackY: number;
+    rotation: 0 | 180;
+  }
 
   let frame: HTMLDivElement | undefined = $state();
   let canvas: HTMLCanvasElement | undefined = $state();
   let viewport = $state({ width: 0, height: 0, dpr: 1 });
   let narrow = $state(false);
+  let drag: DragState | null = null;
 
   const sheet = $derived(sheetSizeMm(manifest.paper));
 
@@ -51,12 +80,12 @@
     const element = frame;
     if (!element) return;
 
-    const media = window.matchMedia('(max-width: 900px)');
+    const mediaQuery = window.matchMedia('(max-width: 900px)');
     const updateNarrow = () => {
-      narrow = media.matches;
+      narrow = mediaQuery.matches;
     };
     updateNarrow();
-    media.addEventListener('change', updateNarrow);
+    mediaQuery.addEventListener('change', updateNarrow);
 
     const measure = () => {
       const rect = element.getBoundingClientRect();
@@ -71,7 +100,7 @@
     observer.observe(element);
 
     return () => {
-      media.removeEventListener('change', updateNarrow);
+      mediaQuery.removeEventListener('change', updateNarrow);
       observer.disconnect();
     };
   });
@@ -97,30 +126,137 @@
       heightPx: height,
       selected,
       rotated: narrow,
+      media: (id) => {
+        const item = media[id];
+        return item
+          ? { image: item.bitmap, width: item.width, height: item.height }
+          : undefined;
+      },
     });
   });
 
-  function handleClick(event: MouseEvent) {
+  function panelAtClientPoint(clientX: number, clientY: number) {
+    const element = canvas;
+    if (!element) return undefined;
+
+    const rect = element.getBoundingClientRect();
+    const paper = sheetSizeMm(manifest.paper);
+    const xMm = narrow
+      ? ((clientY - rect.top) / rect.height) * paper.widthMm
+      : ((clientX - rect.left) / rect.width) * paper.widthMm;
+    const yMm = narrow
+      ? ((rect.right - clientX) / rect.width) * paper.heightMm
+      : ((clientY - rect.top) / rect.height) * paper.heightMm;
+
+    return panelAtPointMm(manifest.paper, xMm, yMm);
+  }
+
+  function handlePointerDown(event: PointerEvent) {
+    if (event.button !== 0) return;
+
+    const panel = panelAtClientPoint(event.clientX, event.clientY);
+    if (!panel) return;
+
+    onselect(panel.page);
+
+    const page = manifest.pages[panel.page];
+    const item = page.mediaId ? media[page.mediaId] : undefined;
+    if (!item) return;
+
+    const rect = panelRectMm(manifest.paper, panel.col, panel.row);
+    const layout = layoutImage({
+      panelWidth: rect.width,
+      panelHeight: rect.height,
+      imageWidth: item.width,
+      imageHeight: item.height,
+      fit: page.fit,
+      panX: page.panX,
+      panY: page.panY,
+    });
+
+    if (layout.slackX === 0 && layout.slackY === 0) return;
+
+    drag = {
+      page: panel.page,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      panX: page.panX,
+      panY: page.panY,
+      slackX: layout.slackX,
+      slackY: layout.slackY,
+      rotation: panel.rotation,
+    };
+    canvas?.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  function handlePointerMove(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+
     const element = canvas;
     if (!element) return;
 
     const rect = element.getBoundingClientRect();
     const paper = sheetSizeMm(manifest.paper);
 
-    const xMm = narrow
-      ? ((event.clientY - rect.top) / rect.height) * paper.widthMm
-      : ((event.clientX - rect.left) / rect.width) * paper.widthMm;
-    const yMm = narrow
-      ? ((rect.right - event.clientX) / rect.width) * paper.heightMm
-      : ((event.clientY - rect.top) / rect.height) * paper.heightMm;
+    const deltaX = narrow
+      ? ((event.clientY - drag.startY) / rect.height) * paper.widthMm
+      : ((event.clientX - drag.startX) / rect.width) * paper.widthMm;
+    const deltaY = narrow
+      ? -((event.clientX - drag.startX) / rect.width) * paper.heightMm
+      : ((event.clientY - drag.startY) / rect.height) * paper.heightMm;
 
-    const panel = panelAtPointMm(manifest.paper, xMm, yMm);
-    if (panel) onselect(panel.page);
+    const next = dragPan({
+      panX: drag.panX,
+      panY: drag.panY,
+      deltaX,
+      deltaY,
+      slackX: drag.slackX,
+      slackY: drag.slackY,
+      rotation: drag.rotation,
+    });
+
+    onpan(drag.page, next.panX, next.panY);
+    event.preventDefault();
+  }
+
+  function handlePointerUp(event: PointerEvent) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+
+    const element = canvas;
+    if (element?.hasPointerCapture(event.pointerId)) {
+      element.releasePointerCapture(event.pointerId);
+    }
+    drag = null;
+  }
+
+  function handleDragOver(event: DragEvent) {
+    event.preventDefault();
+  }
+
+  function handleDrop(event: DragEvent) {
+    event.preventDefault();
+
+    const file = event.dataTransfer?.files?.[0];
+    if (!file) return;
+
+    const panel = panelAtClientPoint(event.clientX, event.clientY);
+    if (panel) onimport(panel.page, file);
   }
 </script>
 
 <div class="sheet-frame" bind:this={frame}>
-  <canvas bind:this={canvas} onclick={handleClick} aria-hidden="true"></canvas>
+  <canvas
+    bind:this={canvas}
+    onpointerdown={handlePointerDown}
+    onpointermove={handlePointerMove}
+    onpointerup={handlePointerUp}
+    onpointercancel={handlePointerUp}
+    ondragover={handleDragOver}
+    ondrop={handleDrop}
+    aria-hidden="true"
+  ></canvas>
 </div>
 
 <style>
@@ -137,5 +273,7 @@
     background: #fff;
     border: 1px solid var(--line);
     cursor: pointer;
+    touch-action: none;
+    user-select: none;
   }
 </style>

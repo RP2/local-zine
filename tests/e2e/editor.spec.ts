@@ -73,6 +73,63 @@ test('switches between US Letter and A4', async ({ page }) => {
     .toBeCloseTo(297 / 210, 2);
 });
 
+test('imports a photo, changes fit, and pans', async ({ page }) => {
+  await page.goto('/');
+
+  const pages = page
+    .getByRole('navigation', { name: 'Pages' })
+    .getByRole('button');
+  await pages.nth(1).click();
+
+  const inspector = page.getByRole('complementary', {
+    name: 'Selected page',
+  });
+  await expect(inspector).toContainText('No photo on this page');
+
+  await page
+    .locator('input[type=file]')
+    .setInputFiles('tests/fixtures/pixel.png');
+  await expect(inspector).toContainText('1 × 1 px');
+  await expect(
+    page.getByRole('button', { name: 'Cover' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Contain' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Contain' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  // Cover again so there is horizontal slack to pan.
+  await page.getByRole('button', { name: 'Cover' }).click();
+
+  const canvas = page.locator('canvas');
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+
+  // Page 1 is column 2, bottom row.
+  const x = box!.x + box!.width * 0.625;
+  const y = box!.y + box!.height * 0.75;
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y, { steps: 5 });
+  await page.mouse.up();
+
+  await expect(inspector).not.toContainText('0.00, 0.00');
+});
+
+test('rejects a HEIC file with a clear message', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .locator('input[type=file]')
+    .setInputFiles('tests/fixtures/sample.heic');
+
+  await expect(
+    page.getByRole('complementary', { name: 'Selected page' }).getByRole('alert'),
+  ).toContainText('HEIC');
+});
+
 test.describe('short desktop', () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 

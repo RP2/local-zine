@@ -10,6 +10,7 @@ import {
   panelRectMm,
   sheetSizeMm,
 } from '../src/core/geometry';
+import { layoutImage } from '../src/core/image';
 import type { PageId } from '../src/core/schema';
 
 interface RectCall {
@@ -37,6 +38,14 @@ class FakeContext implements RenderContext {
   fills: RectCall[] = [];
   strokes: RectCall[] = [];
   lines: LineCall[] = [];
+  images: Array<{
+    image: CanvasImageSource;
+    dx: number;
+    dy: number;
+    dw: number;
+    dh: number;
+    rotation: number;
+  }> = [];
   transforms: Array<
     | { kind: 'translate'; x: number; y: number }
     | { kind: 'rotate'; angle: number }
@@ -45,13 +54,20 @@ class FakeContext implements RenderContext {
 
   private dash: number[] = [];
   private path: Array<{ x: number; y: number }> = [];
+  private rotation = 0;
+  private stack: number[] = [];
 
-  save() {}
-  restore() {}
+  save() {
+    this.stack.push(this.rotation);
+  }
+  restore() {
+    this.rotation = this.stack.pop() ?? 0;
+  }
   translate(x: number, y: number) {
     this.transforms.push({ kind: 'translate', x, y });
   }
   rotate(angle: number) {
+    this.rotation += angle;
     this.transforms.push({ kind: 'rotate', angle });
   }
   scale(x: number, y: number) {
@@ -59,6 +75,24 @@ class FakeContext implements RenderContext {
   }
   beginPath() {
     this.path = [];
+  }
+  rect() {}
+  clip() {}
+  drawImage(
+    image: CanvasImageSource,
+    dx: number,
+    dy: number,
+    dw: number,
+    dh: number,
+  ) {
+    this.images.push({
+      image,
+      dx,
+      dy,
+      dw,
+      dh,
+      rotation: this.rotation,
+    });
   }
   moveTo(x: number, y: number) {
     this.path = [{ x, y }];
@@ -220,6 +254,47 @@ describe('sheet renderer', () => {
       expect(scale.x).toBeCloseTo(widthPx / sheet.heightMm, 10);
       expect(scale.y).toBeCloseTo(heightPx / sheet.widthMm, 10);
     }
+  });
+
+  it('draws a photo with fit and panel rotation', () => {
+    const manifest = createDefaultManifest('letter');
+    manifest.pages.p6.mediaId = 'photo';
+    manifest.media.photo = { width: 200, height: 100 };
+
+    const image = {} as CanvasImageSource;
+    const ctx = new FakeContext();
+    const sheet = sheetSizeMm('letter');
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, {
+      widthPx,
+      heightPx,
+      media: (id) =>
+        id === 'photo' ? { image, width: 200, height: 100 } : undefined,
+    });
+
+    expect(ctx.images).toHaveLength(1);
+
+    const draw = ctx.images[0];
+    const rect = panelRectMm('letter', 0, 0);
+    const layout = layoutImage({
+      panelWidth: rect.width,
+      panelHeight: rect.height,
+      imageWidth: 200,
+      imageHeight: 100,
+      fit: 'cover',
+      panX: 0,
+      panY: 0,
+    });
+
+    expect(draw.rotation).toBeCloseTo(Math.PI, 10);
+    expect(draw.dx).toBeCloseTo(layout.x, 10);
+    expect(draw.dy).toBeCloseTo(layout.y, 10);
+    expect(draw.dw).toBeCloseTo(layout.width, 10);
+    expect(draw.dh).toBeCloseTo(layout.height, 10);
   });
 
   it('tints the selected panel without moving its border', () => {

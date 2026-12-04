@@ -7,7 +7,9 @@ import {
   panelSizeMm,
   sheetSizeMm,
 } from './geometry';
-import type { PageId, ZineManifest } from './schema';
+import { layoutImage } from './image';
+import type { Panel } from './geometry';
+import type { PageId, ZineManifest, ZinePage } from './schema';
 
 /** The drawing surface the renderer needs. `CanvasRenderingContext2D` satisfies it. */
 export interface RenderContext {
@@ -22,11 +24,28 @@ export interface RenderContext {
   fillRect(x: number, y: number, width: number, height: number): void;
   strokeRect(x: number, y: number, width: number, height: number): void;
   beginPath(): void;
+  rect(x: number, y: number, width: number, height: number): void;
+  clip(): void;
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
   stroke(): void;
+  drawImage(
+    image: CanvasImageSource,
+    dx: number,
+    dy: number,
+    dw: number,
+    dh: number,
+  ): void;
   setLineDash(segments: number[]): void;
 }
+
+export interface RenderMedia {
+  image: CanvasImageSource;
+  width: number;
+  height: number;
+}
+
+export type MediaResolver = (id: string) => RenderMedia | undefined;
 
 export interface RenderOptions {
   widthPx: number;
@@ -34,6 +53,7 @@ export interface RenderOptions {
   selected?: PageId | null;
   /** Draw the sheet 90 degrees clockwise into a portrait canvas. */
   rotated?: boolean;
+  media?: MediaResolver;
 }
 
 /** Print colors are fixed. The sheet stays paper-white in every UI theme. */
@@ -55,7 +75,13 @@ export function renderSheet(
   manifest: ZineManifest,
   options: RenderOptions,
 ): void {
-  const { widthPx, heightPx, selected = null, rotated = false } = options;
+  const {
+    widthPx,
+    heightPx,
+    selected = null,
+    rotated = false,
+    media,
+  } = options;
   const sheet = sheetSizeMm(manifest.paper);
   const panel = panelSizeMm(manifest.paper);
   const pxPerMm = rotated
@@ -78,10 +104,18 @@ export function renderSheet(
   ctx.fillRect(0, 0, sheet.widthMm, sheet.heightMm);
 
   for (const slot of IMPOSITION) {
-    if (selected !== slot.page) continue;
     const rect = panelRectMm(manifest.paper, slot.col, slot.row);
-    ctx.fillStyle = SHEET_COLORS.selection;
-    ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    const page = manifest.pages[slot.page];
+
+    if (selected === slot.page) {
+      ctx.fillStyle = SHEET_COLORS.selection;
+      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    }
+
+    if (page.mediaId && media) {
+      const item = media(page.mediaId);
+      if (item) drawPageImage(ctx, slot, rect, page, item);
+    }
   }
 
   for (const slot of IMPOSITION) {
@@ -123,6 +157,56 @@ export function renderSheet(
   ctx.lineWidth = hairline * 2;
   line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
 
+  if (selected) {
+    const slot = IMPOSITION.find((item) => item.page === selected);
+    if (slot) {
+      const rect = panelRectMm(manifest.paper, slot.col, slot.row);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = SHEET_COLORS.ink;
+      ctx.lineWidth = hairline * 2;
+      ctx.strokeRect(
+        rect.x + hairline,
+        rect.y + hairline,
+        rect.width - hairline * 2,
+        rect.height - hairline * 2,
+      );
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawPageImage(
+  ctx: RenderContext,
+  slot: Panel,
+  rect: { x: number; y: number; width: number; height: number },
+  page: ZinePage,
+  media: RenderMedia,
+): void {
+  const layout = layoutImage({
+    panelWidth: rect.width,
+    panelHeight: rect.height,
+    imageWidth: media.width,
+    imageHeight: media.height,
+    fit: page.fit,
+    panX: page.panX,
+    panY: page.panY,
+  });
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.width, rect.height);
+  ctx.clip();
+  ctx.translate(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  if (slot.rotation === 180) ctx.rotate(Math.PI);
+  ctx.translate(-rect.width / 2, -rect.height / 2);
+  ctx.drawImage(
+    media.image,
+    layout.x,
+    layout.y,
+    layout.width,
+    layout.height,
+  );
   ctx.restore();
 }
 

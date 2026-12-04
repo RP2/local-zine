@@ -1,13 +1,31 @@
 <script lang="ts">
+  import type { ImportedMedia } from '../browser/media';
   import { panelForPage, panelRectMm } from '../core/geometry';
-  import type { PageId, ZineManifest } from '../core/schema';
+  import type { FitMode, PageId, ZineManifest } from '../core/schema';
 
   interface Props {
     manifest: ZineManifest;
     selected: PageId;
+    media: Record<string, ImportedMedia>;
+    importing: boolean;
+    error: string;
+    onaddphoto: (file: File) => void;
+    onremovephoto: () => void;
+    onsetfit: (fit: FitMode) => void;
+    onresetpan: () => void;
   }
 
-  let { manifest, selected }: Props = $props();
+  let {
+    manifest,
+    selected,
+    media,
+    importing,
+    error,
+    onaddphoto,
+    onremovephoto,
+    onsetfit,
+    onresetpan,
+  }: Props = $props();
 
   const labels: Record<PageId, string> = {
     'front-cover': 'Front cover',
@@ -20,9 +38,21 @@
     'back-cover': 'Back cover',
   };
 
+  let fileInput: HTMLInputElement | undefined = $state();
+
   const panel = $derived(panelForPage(selected));
   const rect = $derived(panelRectMm(manifest.paper, panel.col, panel.row));
   const page = $derived(manifest.pages[selected]);
+  const mediaRef = $derived(
+    page.mediaId ? manifest.media[page.mediaId] : undefined,
+  );
+
+  function handleFile(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) onaddphoto(file);
+  }
 </script>
 
 <aside class="inspector" aria-label="Selected page">
@@ -42,17 +72,79 @@
       <dd>{rect.width.toFixed(2)} × {rect.height.toFixed(2)} mm</dd>
     </div>
     <div>
-      <dt>Fit</dt>
-      <dd>{page.fit}</dd>
-    </div>
-    <div>
-      <dt>Photo</dt>
-      <dd>{page.mediaId ? 'assigned' : 'none'}</dd>
+      <dt>Pan</dt>
+      <dd>{page.panX.toFixed(2)}, {page.panY.toFixed(2)}</dd>
     </div>
   </dl>
 
-  {#if !page.mediaId}
-    <p class="hint">This page has no photo yet.</p>
+  <section class="photo">
+    <h3>Photo</h3>
+
+    {#if mediaRef}
+      <p class="meta">{mediaRef.width} × {mediaRef.height} px</p>
+
+      <div class="segmented" role="group" aria-label="Photo fit">
+        <button
+          type="button"
+          class:active={page.fit === 'cover'}
+          aria-pressed={page.fit === 'cover'}
+          onclick={() => onsetfit('cover')}
+        >
+          Cover
+        </button>
+        <button
+          type="button"
+          class:active={page.fit === 'contain'}
+          aria-pressed={page.fit === 'contain'}
+          onclick={() => onsetfit('contain')}
+        >
+          Contain
+        </button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="button" onclick={onresetpan}>
+          Reset pan
+        </button>
+        <button
+          type="button"
+          class="button danger"
+          onclick={onremovephoto}
+        >
+          Remove
+        </button>
+      </div>
+    {:else}
+      <p class="meta">No photo on this page.</p>
+    {/if}
+
+    <input
+      bind:this={fileInput}
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+      onchange={handleFile}
+    />
+    <button
+      type="button"
+      class="button"
+      onclick={() => fileInput?.click()}
+      disabled={importing}
+    >
+      {importing
+        ? 'Adding…'
+        : mediaRef
+          ? 'Replace photo'
+          : 'Add photo'}
+    </button>
+
+    {#if error}
+      <p class="error" role="alert">{error}</p>
+    {/if}
+  </section>
+
+  {#if mediaRef}
+    <p class="hint">Drag the photo on the sheet to pan. Pan stays clamped.</p>
   {/if}
 </aside>
 
@@ -89,6 +181,92 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .photo {
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .meta {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .segmented {
+    display: inline-flex;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--line);
+  }
+
+  .segmented button {
+    min-height: 2.5rem;
+    padding: 0 0.65rem;
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .segmented button:last-child {
+    border-right: 0;
+  }
+
+  .segmented button:hover,
+  .segmented button.active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .segmented button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .actions .button {
+    flex: 1 1 auto;
+  }
+
+  .danger {
+    border-color: var(--cut);
+    color: var(--cut);
+  }
+
+  .danger:hover {
+    background: var(--cut);
+    color: var(--paper);
+  }
+
+  .photo > .button {
+    width: 100%;
+  }
+
+  .error {
+    margin: 0.6rem 0 0;
+    color: var(--cut);
+    font-size: 0.8125rem;
+  }
+
   .hint {
     margin: 0.9rem 0 0;
     padding-top: 0.7rem;
@@ -96,5 +274,4 @@
     color: var(--muted);
     font-size: 0.8125rem;
   }
-
 </style>

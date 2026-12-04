@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { importPhoto } from '../browser/media';
+  import type { ImportedMedia } from '../browser/media';
   import { PAPER_SIZES, createDefaultManifest } from '../core/schema';
-  import type { PageId, PaperSize } from '../core/schema';
+  import type { FitMode, PageId, PaperSize } from '../core/schema';
   import Inspector from './Inspector.svelte';
   import PanelStrip from './PanelStrip.svelte';
   import SheetCanvas from './SheetCanvas.svelte';
@@ -10,13 +12,88 @@
   let leftOpen = $state(false);
   let rightOpen = $state(false);
 
+  let media = $state<Record<string, ImportedMedia>>({});
+  let importing = $state(false);
+  let importError = $state('');
+
   function select(page: PageId) {
     selected = page;
     leftOpen = false;
+    importError = '';
   }
 
   function setPaper(paper: PaperSize) {
     manifest.paper = paper;
+  }
+
+  async function addPhoto(page: PageId, file: File) {
+    importError = '';
+    importing = true;
+
+    try {
+      const imported = await importPhoto(file);
+      const previousId = manifest.pages[page].mediaId;
+
+      if (previousId) {
+        media[previousId]?.bitmap.close();
+        manifest.media = Object.fromEntries(
+          Object.entries(manifest.media).filter(
+            ([key]) => key !== previousId,
+          ),
+        );
+      }
+
+      const nextMedia = Object.fromEntries(
+        Object.entries(media).filter(([key]) => key !== previousId),
+      ) as Record<string, ImportedMedia>;
+      nextMedia[imported.id] = imported;
+      media = nextMedia;
+
+      manifest.media[imported.id] = {
+        width: imported.width,
+        height: imported.height,
+      };
+      manifest.pages[page].mediaId = imported.id;
+      manifest.pages[page].panX = 0;
+      manifest.pages[page].panY = 0;
+      selected = page;
+    } catch (error) {
+      importError =
+        error instanceof Error ? error.message : 'Could not add that photo.';
+    } finally {
+      importing = false;
+    }
+  }
+
+  function removePhoto() {
+    const id = manifest.pages[selected].mediaId;
+    if (!id) return;
+
+    media[id]?.bitmap.close();
+    media = Object.fromEntries(
+      Object.entries(media).filter(([key]) => key !== id),
+    ) as Record<string, ImportedMedia>;
+    manifest.media = Object.fromEntries(
+      Object.entries(manifest.media).filter(([key]) => key !== id),
+    );
+    manifest.pages[selected].mediaId = null;
+    manifest.pages[selected].panX = 0;
+    manifest.pages[selected].panY = 0;
+    importError = '';
+  }
+
+  function setFit(fit: FitMode) {
+    manifest.pages[selected].fit = fit;
+  }
+
+  function setPan(page: PageId, panX: number, panY: number) {
+    manifest.pages[page].panX = panX;
+    manifest.pages[page].panY = panY;
+  }
+
+  function resetPan() {
+    manifest.pages[selected].panX = 0;
+    manifest.pages[selected].panY = 0;
   }
 
   function toggle(side: 'left' | 'right') {
@@ -72,11 +149,28 @@
     </div>
 
     <section class="stage" aria-label="Sheet preview">
-      <SheetCanvas {manifest} {selected} onselect={select} />
+      <SheetCanvas
+        {manifest}
+        {selected}
+        {media}
+        onselect={select}
+        onpan={setPan}
+        onimport={addPhoto}
+      />
     </section>
 
     <div id="page-pane" class="pane pane-right" class:open={rightOpen}>
-      <Inspector {manifest} {selected} />
+      <Inspector
+        {manifest}
+        {selected}
+        {media}
+        {importing}
+        error={importError}
+        onaddphoto={(file) => addPhoto(selected, file)}
+        onremovephoto={removePhoto}
+        onsetfit={setFit}
+        onresetpan={resetPan}
+      />
     </div>
 
     <button
