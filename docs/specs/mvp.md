@@ -28,7 +28,7 @@ Local Zine is a static, local-first browser app. The user places photos on eight
 - Imposition: four columns by two rows. The top row holds pages 6, 5, 4, 3, each rotated 180 degrees. The bottom row holds the back cover, front cover, page 1, and page 2, upright. Reading order is front cover, pages 1 through 6, back cover.
 - Photo import: decode with `createImageBitmap`, honor orientation, downscale to a working size, and re-encode to strip metadata. Store the photo as a blob plus intrinsic size.
 - Fit: cover fills the panel and crops; contain shows the whole photo. Pan is clamped so the panel stays covered or the photo stays inside.
-- Text: title, subtitle, and author on the front cover. One caption per page. Two or three self-hosted OFL fonts. Wrapping inside the safe margin.
+- Text: title, subtitle, and author on the front cover. One caption per page. System font stacks only: heavy display, typewriter mono, and a serif fallback. No font downloads. Wrapping inside the safe margin.
 - Export: render the sheet offscreen at 300 DPI. JPG through `toBlob`. PDF through `pdf-lib`, lazy-loaded. Letter is 3300 by 2550 pixels; A4 is 3508 by 2480 pixels. The PDF page is the paper size in millimeters.
 - Persistence: IndexedDB autosave, debounced. Optional `.zine` file export and import. Should and Could.
 - PWA: precache the app and fonts. Should.

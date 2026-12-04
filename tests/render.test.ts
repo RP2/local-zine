@@ -51,6 +51,9 @@ class FakeContext implements RenderContext {
     | { kind: 'rotate'; angle: number }
     | { kind: 'scale'; x: number; y: number }
   > = [];
+  font = '';
+  textBaseline = '';
+  texts: Array<{ text: string; x: number; y: number; font: string }> = [];
 
   private dash: number[] = [];
   private path: Array<{ x: number; y: number }> = [];
@@ -93,6 +96,14 @@ class FakeContext implements RenderContext {
       dh,
       rotation: this.rotation,
     });
+  }
+  measureText(text: string) {
+    const match = this.font.match(/([\d.]+)px/);
+    const size = match ? Number(match[1]) : 1;
+    return { width: text.length * size * 0.55 };
+  }
+  fillText(text: string, x: number, y: number) {
+    this.texts.push({ text, x, y, font: this.font });
   }
   moveTo(x: number, y: number) {
     this.path = [{ x, y }];
@@ -295,6 +306,29 @@ describe('sheet renderer', () => {
     expect(draw.dy).toBeCloseTo(layout.y, 10);
     expect(draw.dw).toBeCloseTo(layout.width, 10);
     expect(draw.dh).toBeCloseTo(layout.height, 10);
+  });
+
+  it('draws cover text and page captions', () => {
+    const manifest = createDefaultManifest('letter');
+    manifest.cover.title = 'Summer';
+    manifest.cover.subtitle = 'A photo zine';
+    manifest.cover.author = 'Riley';
+    manifest.pages.p1.caption = 'At the lake';
+
+    const ctx = new FakeContext();
+    const sheet = sheetSizeMm('letter');
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, { widthPx, heightPx });
+
+    const texts = ctx.texts.map((item) => item.text);
+    expect(texts).toContain('SUMMER');
+    expect(texts).toContain('A PHOTO ZINE');
+    expect(texts).toContain('RILEY');
+    expect(texts).toContain('At the lake');
   });
 
   it('tints the selected panel without moving its border', () => {

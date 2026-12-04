@@ -148,6 +148,29 @@ test('rejects a HEIC file with a clear message', async ({ page }) => {
   ).toContainText('HEIC');
 });
 
+test('edits cover text and a caption', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Title', { exact: true }).fill('Summer Nights');
+  await page.getByLabel('Subtitle').fill('A photo zine');
+  await page.getByLabel('Author').fill('Riley');
+
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue(
+    'Summer Nights',
+  );
+  await expect(page.getByLabel('Author')).toHaveValue('Riley');
+
+  await page
+    .getByRole('navigation', { name: 'Pages' })
+    .getByRole('button', { name: /Page 1/ })
+    .click();
+
+  await page.getByLabel('Caption').fill('At the lake, late afternoon.');
+  await expect(page.getByLabel('Caption')).toHaveValue(
+    'At the lake, late afternoon.',
+  );
+});
+
 test.describe('short desktop', () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
@@ -222,8 +245,30 @@ test.describe('narrow screen', () => {
     expect(inspectorBox!.y).toBeGreaterThanOrEqual(0);
     expect(inspectorBox!.y + inspectorBox!.height).toBeLessThanOrEqual(845);
 
+    // Focus an input inside the drawer, then close it. The sheet must stay
+    // centred; focus must not scroll the clipped grid.
+    await page.getByLabel('Caption').fill('A caption that holds focus.');
     await page.keyboard.press('Escape');
     await expect(inspector).toBeHidden();
+
+    const stageAfter = await page.locator('.stage').boundingBox();
+    const canvasAfter = await canvas.boundingBox();
+    expect(stageAfter).not.toBeNull();
+    expect(canvasAfter).not.toBeNull();
+    expect(
+      Math.abs(
+        canvasAfter!.x +
+          canvasAfter!.width / 2 -
+          (stageAfter!.x + stageAfter!.width / 2),
+      ),
+    ).toBeLessThan(2);
+    expect(
+      Math.abs(
+        canvasAfter!.y +
+          canvasAfter!.height / 2 -
+          (stageAfter!.y + stageAfter!.height / 2),
+      ),
+    ).toBeLessThan(2);
 
     // Rotated front cover: 25% across, 37.5% down in the rotated box.
     const rotated = await canvas.boundingBox();

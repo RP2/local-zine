@@ -51,6 +51,19 @@ Editor shell:
   ratio, so cut and fold lines stay visible at every size.
 - Minimum target size: 44px. Never rely on hover alone.
 
+## Zine type
+
+Zine content uses system stacks, never downloads:
+
+- **Display:** `Impact → Haettenschweiler → Arial Narrow → Roboto Condensed →
+  Liberation Sans Narrow → Arial Black → sans-serif`
+- **Mono:** `Courier New → Courier → Liberation Mono → ui-monospace → monospace`
+- **Serif:** `Georgia → Times New Roman → Liberation Serif → serif`
+
+Default treatment: uppercase display title and author, mono subtitle and
+captions, white type on ink bars, tight leading. Zero font requests, instant
+canvas. Glyphs vary across devices; preview and export match on the device.
+
 ## Components
 
 - **Button:** square, 1px border, `2.75rem` minimum height. Inverts on hover.

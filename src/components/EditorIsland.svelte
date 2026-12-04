@@ -16,14 +16,33 @@
   let importing = $state(false);
   let importError = $state('');
 
+  function blurActive() {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
   function select(page: PageId) {
+    const wasOpen = leftOpen;
     selected = page;
     leftOpen = false;
     importError = '';
+    if (wasOpen) blurActive();
   }
 
   function setPaper(paper: PaperSize) {
     manifest.paper = paper;
+  }
+
+  function setCover(
+    field: 'title' | 'subtitle' | 'author',
+    value: string,
+  ) {
+    manifest.cover[field] = value;
+  }
+
+  function setCaption(value: string) {
+    manifest.pages[selected].caption = value;
   }
 
   async function addPhoto(page: PageId, file: File) {
@@ -100,10 +119,18 @@
 
   function toggle(side: 'left' | 'right') {
     if (side === 'left') {
-      leftOpen = !leftOpen;
+      if (leftOpen) {
+        leftOpen = false;
+        blurActive();
+      } else {
+        leftOpen = true;
+        rightOpen = false;
+      }
+    } else if (rightOpen) {
       rightOpen = false;
+      blurActive();
     } else {
-      rightOpen = !rightOpen;
+      rightOpen = true;
       leftOpen = false;
     }
   }
@@ -111,6 +138,7 @@
   function closeDrawers() {
     leftOpen = false;
     rightOpen = false;
+    blurActive();
   }
 
   function handleKeydown(event: KeyboardEvent) {
@@ -172,6 +200,8 @@
         onremovephoto={removePhoto}
         onsetfit={setFit}
         onresetpan={resetPan}
+        oncoverchange={setCover}
+        oncaptionchange={setCaption}
       />
     </div>
 
@@ -328,7 +358,7 @@
   @media (max-width: 900px) {
     .editor-grid {
       grid-template-columns: minmax(0, 1fr);
-      overflow: hidden;
+      overflow: clip;
     }
 
     .pane {

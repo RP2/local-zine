@@ -8,8 +8,10 @@ import {
   sheetSizeMm,
 } from './geometry';
 import { layoutImage } from './image';
+import { layoutCaption, layoutCover } from './text';
 import type { Panel } from './geometry';
-import type { PageId, ZineManifest, ZinePage } from './schema';
+import type { Cover, PageId, ZineManifest, ZinePage } from './schema';
+import type { TextBlock } from './text';
 
 /** The drawing surface the renderer needs. `CanvasRenderingContext2D` satisfies it. */
 export interface RenderContext {
@@ -36,6 +38,10 @@ export interface RenderContext {
     dw: number,
     dh: number,
   ): void;
+  font: string;
+  textBaseline: string;
+  measureText(text: string): { width: number };
+  fillText(text: string, x: number, y: number): void;
   setLineDash(segments: number[]): void;
 }
 
@@ -64,6 +70,8 @@ export const SHEET_COLORS = {
   fold: '#7a756e',
   cut: '#b3261e',
   selection: '#f2efe8',
+  bar: 'rgba(17, 17, 17, 0.84)',
+  textPaper: '#ffffff',
 } as const;
 
 /**
@@ -115,6 +123,12 @@ export function renderSheet(
     if (page.mediaId && media) {
       const item = media(page.mediaId);
       if (item) drawPageImage(ctx, slot, rect, page, item);
+    }
+
+    if (slot.page === 'front-cover') {
+      drawCoverText(ctx, slot, rect, manifest.cover);
+    } else if (page.caption) {
+      drawCaptionText(ctx, slot, rect, page.caption);
     }
   }
 
@@ -193,6 +207,80 @@ function drawPageImage(
     panY: page.panY,
   });
 
+  withPanel(ctx, slot, rect, () => {
+    ctx.drawImage(
+      media.image,
+      layout.x,
+      layout.y,
+      layout.width,
+      layout.height,
+    );
+  });
+}
+
+function drawCoverText(
+  ctx: RenderContext,
+  slot: Panel,
+  rect: { x: number; y: number; width: number; height: number },
+  cover: Cover,
+): void {
+  const layout = layoutCover(
+    ctx,
+    rect.width,
+    rect.height,
+    cover,
+    SAFE_MARGIN_MM,
+  );
+  if (!layout.top && !layout.author) return;
+
+  withPanel(ctx, slot, rect, () => {
+    if (layout.top) drawTextBlock(ctx, layout.top);
+    if (layout.author) drawTextBlock(ctx, layout.author);
+  });
+}
+
+function drawCaptionText(
+  ctx: RenderContext,
+  slot: Panel,
+  rect: { x: number; y: number; width: number; height: number },
+  caption: string,
+): void {
+  const block = layoutCaption(
+    ctx,
+    rect.width,
+    rect.height,
+    caption,
+    SAFE_MARGIN_MM,
+  );
+  if (!block) return;
+
+  withPanel(ctx, slot, rect, () => drawTextBlock(ctx, block));
+}
+
+function drawTextBlock(ctx: RenderContext, block: TextBlock): void {
+  ctx.fillStyle = SHEET_COLORS.bar;
+  ctx.fillRect(
+    block.bar.x,
+    block.bar.y,
+    block.bar.width,
+    block.bar.height,
+  );
+
+  ctx.fillStyle = SHEET_COLORS.textPaper;
+  ctx.textBaseline = 'top';
+
+  for (const line of block.lines) {
+    ctx.font = line.font;
+    ctx.fillText(line.text, line.x, line.y);
+  }
+}
+
+function withPanel(
+  ctx: RenderContext,
+  slot: Panel,
+  rect: { x: number; y: number; width: number; height: number },
+  draw: () => void,
+): void {
   ctx.save();
   ctx.beginPath();
   ctx.rect(rect.x, rect.y, rect.width, rect.height);
@@ -200,13 +288,7 @@ function drawPageImage(
   ctx.translate(rect.x + rect.width / 2, rect.y + rect.height / 2);
   if (slot.rotation === 180) ctx.rotate(Math.PI);
   ctx.translate(-rect.width / 2, -rect.height / 2);
-  ctx.drawImage(
-    media.image,
-    layout.x,
-    layout.y,
-    layout.width,
-    layout.height,
-  );
+  draw();
   ctx.restore();
 }
 

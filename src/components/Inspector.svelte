@@ -13,6 +13,11 @@
     onremovephoto: () => void;
     onsetfit: (fit: FitMode) => void;
     onresetpan: () => void;
+    oncoverchange: (
+      field: 'title' | 'subtitle' | 'author',
+      value: string,
+    ) => void;
+    oncaptionchange: (value: string) => void;
   }
 
   let {
@@ -25,6 +30,8 @@
     onremovephoto,
     onsetfit,
     onresetpan,
+    oncoverchange,
+    oncaptionchange,
   }: Props = $props();
 
   const labels: Record<PageId, string> = {
@@ -53,6 +60,22 @@
     input.value = '';
     if (file) onaddphoto(file);
   }
+
+  function coverChange(
+    field: 'title' | 'subtitle' | 'author',
+    event: Event,
+  ) {
+    oncoverchange(
+      field,
+      (event.currentTarget as HTMLInputElement).value,
+    );
+  }
+
+  function captionChange(event: Event) {
+    oncaptionchange(
+      (event.currentTarget as HTMLTextAreaElement).value,
+    );
+  }
 </script>
 
 <aside class="inspector" aria-label="Selected page">
@@ -76,6 +99,49 @@
       <dd>{page.panX.toFixed(2)}, {page.panY.toFixed(2)}</dd>
     </div>
   </dl>
+
+  {#if selected === 'front-cover'}
+    <section class="copy">
+      <h3>Cover</h3>
+
+      <label>
+        <span>Title</span>
+        <input
+          type="text"
+          value={manifest.cover.title}
+          oninput={(event) => coverChange('title', event)}
+        />
+      </label>
+
+      <label>
+        <span>Subtitle</span>
+        <input
+          type="text"
+          value={manifest.cover.subtitle}
+          oninput={(event) => coverChange('subtitle', event)}
+        />
+      </label>
+
+      <label>
+        <span>Author</span>
+        <input
+          type="text"
+          value={manifest.cover.author}
+          oninput={(event) => coverChange('author', event)}
+        />
+      </label>
+    </section>
+  {:else}
+    <section class="copy">
+      <h3>Caption</h3>
+      <textarea
+        aria-label="Caption"
+        rows="3"
+        value={page.caption}
+        oninput={captionChange}
+      ></textarea>
+    </section>
+  {/if}
 
   <section class="photo">
     <h3>Photo</h3>
@@ -175,6 +241,52 @@
   dd {
     margin: 0;
     font-variant-numeric: tabular-nums;
+  }
+
+  .copy {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .copy h3 {
+    margin: 0;
+  }
+
+  .copy label {
+    display: grid;
+    gap: 0.2rem;
+    font-size: 0.8125rem;
+  }
+
+  .copy label span {
+    color: var(--muted);
+  }
+
+  .copy input,
+  .copy textarea {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  .copy textarea {
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+
+  .copy input:focus-visible,
+  .copy textarea:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   .photo {

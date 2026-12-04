@@ -77,5 +77,5 @@ Discoverability comes from the description and topics, not the name alone:
 
 - HEIC support: browsers cannot decode iPhone HEIC. Reject with a clear message in the MVP; consider a WASM decoder later.
 - Canvas size limits on mobile Safari for A3 and larger. Letter and A4 are safe.
-- Font licensing: use SIL Open Font License families and ship the license files.
+- Fonts: system stacks only for the MVP. No downloads, no licensing surface. Revisit self-hosted OFL fonts only if cross-device exactness matters.
 - CMYK: browsers are RGB only. Document sRGB and leave CMYK to a print shop.
