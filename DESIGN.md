@@ -40,10 +40,14 @@ Defined in `src/styles/app.css`.
 
 Editor shell:
 
-- Top bar: product name, paper size, export action.
+- Full viewport height. Top bar, then the three-pane body, then the footer.
+  The page itself never scrolls on desktop; side panes scroll internally.
 - Three columns: page rail, sheet, inspector.
-- Under 900px: stack the sheet above the inspector. The rail becomes a
-  horizontal strip. The sheet keeps its aspect ratio at all widths.
+- Under 900px: the sheet fills the viewport. The rail and inspector become
+  left and right off-canvas drawers. Edge tab arrows open them, a backdrop or
+  Escape closes them, and choosing a page closes the left drawer.
+- The canvas fits the largest box with the sheet aspect ratio at device pixel
+  ratio, so cut and fold lines stay visible at every size.
 - Minimum target size: 44px. Never rely on hover alone.
 
 ## Components
