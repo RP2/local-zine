@@ -88,8 +88,8 @@ test('imports a photo, changes fit, and pans', async ({ page }) => {
 
   await page
     .locator('input[type=file]')
-    .setInputFiles('tests/fixtures/pixel.png');
-  await expect(inspector).toContainText('1 × 1 px');
+    .setInputFiles('tests/fixtures/photo.jpg');
+  await expect(inspector).toContainText('600 × 400 px');
   await expect(
     page.getByRole('button', { name: 'Cover' }),
   ).toHaveAttribute('aria-pressed', 'true');
