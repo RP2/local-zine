@@ -19,15 +19,28 @@
 
   const sheet = $derived(sheetSizeMm(manifest.paper));
 
+  // The canvas is always exactly the display box. On narrow screens it is
+  // portrait and the sheet is rotated inside the canvas.
   const fit = $derived.by(() => {
     const maxWidth = viewport.width;
     const maxHeight = viewport.height;
     if (maxWidth <= 0 || maxHeight <= 0) return { width: 0, height: 0 };
 
-    const scale = narrow
-      ? Math.min(maxWidth / sheet.heightMm, maxHeight / sheet.widthMm)
-      : Math.min(maxWidth / sheet.widthMm, maxHeight / sheet.heightMm);
+    if (narrow) {
+      const scale = Math.min(
+        maxWidth / sheet.heightMm,
+        maxHeight / sheet.widthMm,
+      );
+      return {
+        width: sheet.heightMm * scale,
+        height: sheet.widthMm * scale,
+      };
+    }
 
+    const scale = Math.min(
+      maxWidth / sheet.widthMm,
+      maxHeight / sheet.heightMm,
+    );
     return {
       width: sheet.widthMm * scale,
       height: sheet.heightMm * scale,
@@ -74,15 +87,17 @@
     if (element.height !== height) element.height = height;
     element.style.width = `${fit.width}px`;
     element.style.height = `${fit.height}px`;
-    element.style.transform = narrow
-      ? 'translate(-50%, -50%) rotate(90deg)'
-      : 'translate(-50%, -50%)';
 
     const ctx = element.getContext('2d');
     if (!ctx) return;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    renderSheet(ctx, manifest, { widthPx: width, heightPx: height, selected });
+    renderSheet(ctx, manifest, {
+      widthPx: width,
+      heightPx: height,
+      selected,
+      rotated: narrow,
+    });
   });
 
   function handleClick(event: MouseEvent) {
@@ -90,24 +105,16 @@
     if (!element) return;
 
     const rect = element.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    let u = event.clientX - centerX;
-    let v = event.clientY - centerY;
-
-    if (narrow) {
-      // Undo rotate(90deg): the screen offset came from (u, v) = (dy, -dx).
-      const dx = u;
-      const dy = v;
-      u = dy;
-      v = -dx;
-    }
-
     const paper = sheetSizeMm(manifest.paper);
-    const xMm = ((u + fit.width / 2) / fit.width) * paper.widthMm;
-    const yMm = ((v + fit.height / 2) / fit.height) * paper.heightMm;
-    const panel = panelAtPointMm(manifest.paper, xMm, yMm);
 
+    const xMm = narrow
+      ? ((event.clientY - rect.top) / rect.height) * paper.widthMm
+      : ((event.clientX - rect.left) / rect.width) * paper.widthMm;
+    const yMm = narrow
+      ? ((rect.right - event.clientX) / rect.width) * paper.heightMm
+      : ((event.clientY - rect.top) / rect.height) * paper.heightMm;
+
+    const panel = panelAtPointMm(manifest.paper, xMm, yMm);
     if (panel) onselect(panel.page);
   }
 </script>
@@ -120,14 +127,13 @@
   .sheet-frame {
     position: absolute;
     inset: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   canvas {
-    position: absolute;
-    top: 50%;
-    left: 50%;
     display: block;
-    transform-origin: center center;
     background: #fff;
     border: 1px solid var(--line);
     cursor: pointer;

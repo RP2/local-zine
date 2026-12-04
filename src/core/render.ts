@@ -16,6 +16,8 @@ export interface RenderContext {
   lineWidth: number;
   save(): void;
   restore(): void;
+  translate(x: number, y: number): void;
+  rotate(angle: number): void;
   scale(x: number, y: number): void;
   fillRect(x: number, y: number, width: number, height: number): void;
   strokeRect(x: number, y: number, width: number, height: number): void;
@@ -30,6 +32,8 @@ export interface RenderOptions {
   widthPx: number;
   heightPx: number;
   selected?: PageId | null;
+  /** Draw the sheet 90 degrees clockwise into a portrait canvas. */
+  rotated?: boolean;
 }
 
 /** Print colors are fixed. The sheet stays paper-white in every UI theme. */
@@ -51,17 +55,24 @@ export function renderSheet(
   manifest: ZineManifest,
   options: RenderOptions,
 ): void {
-  const { widthPx, heightPx, selected = null } = options;
+  const { widthPx, heightPx, selected = null, rotated = false } = options;
   const sheet = sheetSizeMm(manifest.paper);
   const panel = panelSizeMm(manifest.paper);
-  const pxPerMm = widthPx / sheet.widthMm;
+  const pxPerMm = rotated
+    ? widthPx / sheet.heightMm
+    : widthPx / sheet.widthMm;
   const hairline = 1.5 / pxPerMm;
 
   ctx.save();
-  ctx.scale(
-    widthPx / sheet.widthMm,
-    heightPx / sheet.heightMm,
-  );
+
+  if (rotated) {
+    // Portrait canvas: map sheet x to canvas y, sheet y to canvas -x.
+    ctx.translate(widthPx, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.scale(widthPx / sheet.heightMm, heightPx / sheet.widthMm);
+  } else {
+    ctx.scale(widthPx / sheet.widthMm, heightPx / sheet.heightMm);
+  }
 
   ctx.fillStyle = SHEET_COLORS.paper;
   ctx.fillRect(0, 0, sheet.widthMm, sheet.heightMm);

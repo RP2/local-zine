@@ -37,13 +37,26 @@ class FakeContext implements RenderContext {
   fills: RectCall[] = [];
   strokes: RectCall[] = [];
   lines: LineCall[] = [];
+  transforms: Array<
+    | { kind: 'translate'; x: number; y: number }
+    | { kind: 'rotate'; angle: number }
+    | { kind: 'scale'; x: number; y: number }
+  > = [];
 
   private dash: number[] = [];
   private path: Array<{ x: number; y: number }> = [];
 
   save() {}
   restore() {}
-  scale() {}
+  translate(x: number, y: number) {
+    this.transforms.push({ kind: 'translate', x, y });
+  }
+  rotate(angle: number) {
+    this.transforms.push({ kind: 'rotate', angle });
+  }
+  scale(x: number, y: number) {
+    this.transforms.push({ kind: 'scale', x, y });
+  }
   beginPath() {
     this.path = [];
   }
@@ -185,6 +198,28 @@ describe('sheet renderer', () => {
     expect(vertical).toBeDefined();
     expect(horizontal?.dash.length).toBeGreaterThan(0);
     expect(vertical?.dash.length).toBeGreaterThan(0);
+  });
+
+  it('rotates the sheet clockwise into a portrait canvas', () => {
+    const manifest = createDefaultManifest('letter');
+    const sheet = sheetSizeMm('letter');
+    const ctx = new FakeContext();
+    const widthPx = 800;
+    const heightPx = Math.round(
+      (widthPx * sheet.widthMm) / sheet.heightMm,
+    );
+
+    renderSheet(ctx, manifest, { widthPx, heightPx, rotated: true });
+
+    const [translate, rotate, scale] = ctx.transforms;
+
+    expect(translate).toEqual({ kind: 'translate', x: widthPx, y: 0 });
+    expect(rotate).toEqual({ kind: 'rotate', angle: Math.PI / 2 });
+    expect(scale.kind).toBe('scale');
+    if (scale.kind === 'scale') {
+      expect(scale.x).toBeCloseTo(widthPx / sheet.heightMm, 10);
+      expect(scale.y).toBeCloseTo(heightPx / sheet.widthMm, 10);
+    }
   });
 
   it('tints the selected panel without moving its border', () => {
