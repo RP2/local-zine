@@ -1,10 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
-import { IMPOSITION, PAPER_MM, panelRectMm } from '../core/geometry';
+import { IMPOSITION, PAPER_MM, cutLineMm, panelRectMm } from '../core/geometry';
 import type { PageId } from '../core/schema';
 
 const paper = 'letter' as const;
 const sheet = PAPER_MM[paper];
+const cut = cutLineMm(paper);
+const pctX = (value: number) => `${(value / sheet.widthMm) * 100}%`;
+const pctY = (value: number) => `${(value / sheet.heightMm) * 100}%`;
 
 const labels: Record<PageId, string> = {
   'front-cover': 'FRONT COVER',
@@ -121,30 +124,59 @@ const panels = [...IMPOSITION].sort(
     }
 
     .cut,
-    .fold {
+    .fold-h,
+    .fold-v {
       position: absolute;
       pointer-events: none;
     }
 
+    /* Cut: centered horizontal slit across the two middle columns. */
     .cut {
-      top: 50%;
-      left: 0;
-      width: 50%;
-      border-top: 2px dashed var(--accent);
+      border-top: 2px dashed var(--cut);
     }
 
-    .fold {
+    /* Fold: horizontal center across the full width. */
+    .fold-h {
+      top: 50%;
+      left: 0;
+      width: 100%;
+      border-top: 1px dotted var(--muted);
+    }
+
+    /* Fold: vertical center, full height. */
+    .fold-v {
       top: 0;
       left: 50%;
       height: 100%;
-      border-left: 1px dashed var(--muted);
+      border-left: 1px dotted var(--muted);
     }
 
     .guide-note {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+      align-items: center;
       max-width: 70rem;
       margin: 0;
       color: var(--muted);
       font-size: 0.9rem;
+    }
+
+    .legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 1.75rem;
+      border-top: 2px dashed var(--cut);
+    }
+
+    .swatch-fold {
+      border-top: 1px dotted var(--muted);
     }
 
     @media print {
@@ -231,13 +263,27 @@ const panels = [...IMPOSITION].sort(
           );
         })
       }
-      <div class="cut" aria-hidden="true"></div>
-      <div class="fold" aria-hidden="true"></div>
+      <div class="fold-h" aria-hidden="true"></div>
+      <div class="fold-v" aria-hidden="true"></div>
+      <div
+        class="cut"
+        style={`top:${pctY(cut.y)};left:${pctX(cut.x)};width:${pctX(cut.length)};`}
+        aria-hidden="true"
+      >
+      </div>
     </div>
 
     <p class="guide-note">
-      Expected: front cover on top, pages 1 through 6 in order, back cover last.
-      Every page upright. Full steps are in <code>docs/FOLD.md</code>.
+      <span class="legend">
+        <span class="swatch" aria-hidden="true"></span> cut
+      </span>
+      <span class="legend">
+        <span class="swatch swatch-fold" aria-hidden="true"></span> fold
+      </span>
+      <span>
+        Expected: front cover on top, pages 1 through 6 in order, back cover
+        last. Every page upright. Full steps are in <code>docs/FOLD.md</code>.
+      </span>
     </p>
   </main>
 

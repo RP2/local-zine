@@ -15,7 +15,7 @@ Landscape, single-sided. Four columns by two rows.
 │          │  cover   │          │          │
 └──────────┴──────────┴──────────┴──────────┘
            cut along the horizontal center line,
-           from the left edge to the center point
+           through the two middle columns only
 ```
 
 ## Mapping
@@ -44,18 +44,18 @@ Spreads in the folded zine: front cover alone, p1 and p2, p3 and p4, p5 and p6, 
 
 Safe margin: 5 mm on every panel edge.
 
-Cut length: half the sheet width, from the left edge to the center point. Letter 139.7 mm; A4 148.5 mm.
+Cut length: half the sheet width, centered on the vertical center line across the two middle columns. Letter 139.7 mm; A4 148.5 mm.
 
 ## Fold
 
 1. Print single-sided at 100 percent, landscape. Do not use fit to page.
 2. Fold the sheet in half along the horizontal center line and crease it.
 3. Fold in half along the vertical center line and crease it. Unfold the vertical fold.
-4. Cut along the horizontal center line from the left edge to the center point.
+4. Cut along the horizontal center line through the two middle columns only: half the sheet width, centered on the vertical crease. Do not cut the outer columns.
 5. Unfold the horizontal fold, refold it, and push the two short ends toward each other so the slit opens into a diamond. Flatten.
 6. The front cover is on top. Read front cover, pages 1 through 6, back cover.
 
-This is the standard one-cut zine fold. Verify it with the numbered test sheet before trusting it. A mirror-image result means the cut edge or the row order is reversed; fix the mapping, not the print.
+This is the standard one-cut zine fold. Verify it with the numbered test sheet before trusting it. A mirror-image result means the row order is reversed; fix the mapping, not the print.
 
 ## Numbered test sheet
 
@@ -64,7 +64,7 @@ Before building the editor, generate a sheet with large numbers on all eight pan
 - The front cover is on top.
 - Pages 1 through 6 read in order.
 - Every page is upright.
-- The cut is one straight slit, not a full cut through the sheet.
+- The cut is one straight slit through the two middle columns, not a full cut through the sheet.
 
 Take a photo of the folded result and keep it in the repo or issue. This proof is the acceptance test for the imposition.
 
@@ -83,7 +83,7 @@ Take a photo of the folded result and keep it in the repo or issue. This proof i
 - Some printers add a small unprintable margin. Keep text inside the 5 mm safe margin.
 - Browser canvas limits can bite on very large sheets. Letter and A4 are safe; A3 needs tiling or a cap.
 - PDF viewers may default to fit to page. The print dialog setting wins.
-- A cut in the wrong place turns the sheet into two half-sheets. Cut only the center slit.
+- A cut in the wrong place turns the sheet into two half-sheets. Cut only the centered slit through the two middle columns.
 
 ## Reference
 

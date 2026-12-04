@@ -7,6 +7,7 @@ import {
   ROWS,
   SAFE_MARGIN_MM,
   mmToPx,
+  cutLineMm,
   panelPixels,
   panelRectMm,
   panelSizeMm,
@@ -70,5 +71,20 @@ describe('paper geometry', () => {
     expect(sheetPixels('a4')).toEqual({ width: 3508, height: 2480 });
     expect(panelPixels('letter')).toEqual({ width: 825, height: 1275 });
     expect(panelPixels('a4')).toEqual({ width: 877, height: 1240 });
+  });
+
+  it('centers the single cut across the two middle columns', () => {
+    for (const paper of PAPERS) {
+      const sheet = PAPER_MM[paper];
+      const cut = cutLineMm(paper);
+
+      expect(cut.length).toBeCloseTo(sheet.widthMm / 2, 10);
+      expect(cut.x).toBeCloseTo(sheet.widthMm / 4, 10);
+      expect(cut.x + cut.length).toBeCloseTo((sheet.widthMm * 3) / 4, 10);
+      expect(cut.y).toBeCloseTo(sheet.heightMm / 2, 10);
+    }
+
+    expect(cutLineMm('letter').length).toBeCloseTo(139.7, 10);
+    expect(cutLineMm('a4').length).toBeCloseTo(148.5, 10);
   });
 });

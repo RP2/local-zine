@@ -13,6 +13,12 @@ export interface Rect {
   height: number;
 }
 
+export interface HorizontalLine {
+  x: number;
+  y: number;
+  length: number;
+}
+
 export interface Panel {
   page: PageId;
   col: number;
@@ -100,6 +106,20 @@ export function panelPixels(
   return {
     width: sheet.width / COLUMNS,
     height: sheet.height / ROWS,
+  };
+}
+
+/**
+ * The single cut: horizontal at the sheet centre, spanning the two middle
+ * columns. Half the sheet width, centered on the vertical centre line.
+ */
+export function cutLineMm(paper: PaperSize): HorizontalLine {
+  const sheet = PAPER_MM[paper];
+  const length = sheet.widthMm / 2;
+  return {
+    x: (sheet.widthMm - length) / 2,
+    y: sheet.heightMm / 2,
+    length,
   };
 }
 
