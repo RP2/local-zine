@@ -8,10 +8,12 @@ import {
   SAFE_MARGIN_MM,
   mmToPx,
   cutLineMm,
+  panelAtPointMm,
   panelPixels,
   panelRectMm,
   panelSizeMm,
   sheetPixels,
+  sheetSizeMm,
 } from '../src/core/geometry';
 
 const PAPERS = ['letter', 'a4'] as const;
@@ -86,5 +88,27 @@ describe('paper geometry', () => {
 
     expect(cutLineMm('letter').length).toBeCloseTo(139.7, 10);
     expect(cutLineMm('a4').length).toBeCloseTo(148.5, 10);
+  });
+
+  it('maps a point in millimetres to the panel under it', () => {
+    const sheet = sheetSizeMm('letter');
+    const panel = panelSizeMm('letter');
+
+    expect(panelAtPointMm('letter', 0, 0)?.page).toBe('p6');
+    expect(
+      panelAtPointMm('letter', sheet.widthMm - 0.001, sheet.heightMm - 0.001)
+        ?.page,
+    ).toBe('p2');
+    expect(
+      panelAtPointMm(
+        'letter',
+        panel.widthMm * 2.5,
+        panel.heightMm * 1.5,
+      )?.page,
+    ).toBe('p1');
+
+    expect(panelAtPointMm('letter', -0.001, 0)).toBeUndefined();
+    expect(panelAtPointMm('letter', sheet.widthMm, 0)).toBeUndefined();
+    expect(panelAtPointMm('letter', 0, sheet.heightMm)).toBeUndefined();
   });
 });

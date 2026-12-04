@@ -5,11 +5,13 @@ import { SITE_NAME, SOURCE_URL } from '../site';
 interface Props {
   title?: string;
   description?: string;
+  app?: boolean;
 }
 
 const {
   title = SITE_NAME,
   description = 'One sheet. Eight pages. Nothing uploaded.',
+  app = false,
 } = Astro.props;
 ---
 
@@ -21,7 +23,7 @@ const {
     <meta name="description" content={description} />
     <title>{title}</title>
   </head>
-  <body>
+  <body class={app ? 'app' : undefined}>
     <slot />
     <footer class="site-footer">
       <span>{SITE_NAME} · AGPL-3.0-or-later</span>

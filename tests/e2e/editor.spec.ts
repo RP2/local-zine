@@ -1,0 +1,99 @@
+import { expect, test } from '@playwright/test';
+
+test('renders the sheet, selects pages, and makes no external requests', async ({
+  page,
+}) => {
+  const external: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.host !== '127.0.0.1:4321') external.push(request.url());
+  });
+
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Local Zine' })).toBeVisible();
+
+  const pages = page
+    .getByRole('navigation', { name: 'Pages' })
+    .getByRole('button');
+  await expect(pages).toHaveCount(8);
+
+  const inspector = page.getByRole('complementary', {
+    name: 'Selected page',
+  });
+  await expect(inspector).toContainText('Front cover');
+
+  await pages.nth(2).click();
+  await expect(inspector).toContainText('Page 2');
+  await expect(pages.nth(2)).toHaveAttribute('aria-pressed', 'true');
+
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
+
+  const box = await canvas.boundingBox();
+  expect(box).not.toBeNull();
+  const ratio = box!.width / box!.height;
+  expect(ratio).toBeGreaterThan(1.25);
+  expect(ratio).toBeLessThan(1.34);
+
+  // The front cover sits in column 1, bottom row: 37.5% across, 75% down.
+  await canvas.click({
+    position: { x: box!.width * 0.375, y: box!.height * 0.75 },
+  });
+  await expect(inspector).toContainText('Front cover');
+
+  expect(external).toEqual([]);
+});
+
+test.describe('narrow screen', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('uses edge drawers and keeps the editor inside the viewport', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    const pagesNav = page.getByRole('navigation', { name: 'Pages' });
+    await expect(pagesNav).toBeHidden();
+
+    const canvas = page.locator('canvas');
+    await expect(canvas).toBeVisible();
+
+    const box = await canvas.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeLessThanOrEqual(390);
+    expect(box!.height).toBeLessThanOrEqual(844);
+
+    const overflow = await page.evaluate(() => {
+      return (
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth
+      );
+    });
+    expect(overflow).toBeLessThanOrEqual(1);
+
+    await page.getByRole('button', { name: 'Open pages panel' }).click();
+    await expect(pagesNav).toBeVisible();
+
+    await pagesNav.getByRole('button', { name: /Page 2/ }).click();
+    await expect(pagesNav).toBeHidden();
+
+    await page
+      .getByRole('button', { name: 'Open page settings panel' })
+      .click();
+
+    const inspector = page.getByRole('complementary', {
+      name: 'Selected page',
+    });
+    await expect(inspector).toBeVisible();
+    await expect(inspector).toContainText('Page 2');
+
+    const inspectorBox = await inspector.boundingBox();
+    expect(inspectorBox).not.toBeNull();
+    expect(inspectorBox!.y).toBeGreaterThanOrEqual(0);
+    expect(inspectorBox!.y + inspectorBox!.height).toBeLessThanOrEqual(845);
+
+    await page.keyboard.press('Escape');
+    await expect(inspector).toBeHidden();
+  });
+});

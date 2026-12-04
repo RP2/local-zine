@@ -134,3 +134,18 @@ export function panelForPage(page: PageId): Panel {
 export function placementAt(col: number, row: number): Panel | undefined {
   return IMPOSITION.find((entry) => entry.col === col && entry.row === row);
 }
+
+export function panelAtPointMm(
+  paper: PaperSize,
+  xMm: number,
+  yMm: number,
+): Panel | undefined {
+  const sheet = PAPER_MM[paper];
+  if (xMm < 0 || yMm < 0 || xMm >= sheet.widthMm || yMm >= sheet.heightMm) {
+    return undefined;
+  }
+  const panel = panelSizeMm(paper);
+  const col = Math.min(COLUMNS - 1, Math.floor(xMm / panel.widthMm));
+  const row = Math.min(ROWS - 1, Math.floor(yMm / panel.heightMm));
+  return placementAt(col, row);
+}

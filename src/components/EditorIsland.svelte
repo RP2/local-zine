@@ -1,0 +1,262 @@
+<script lang="ts">
+  import { createDefaultManifest } from '../core/schema';
+  import type { PageId } from '../core/schema';
+  import Inspector from './Inspector.svelte';
+  import PanelStrip from './PanelStrip.svelte';
+  import SheetCanvas from './SheetCanvas.svelte';
+
+  const manifest = $state(createDefaultManifest('letter'));
+  let selected = $state<PageId>('front-cover');
+  let leftOpen = $state(false);
+  let rightOpen = $state(false);
+
+  const paperLabel = $derived(
+    manifest.paper === 'letter' ? 'US Letter' : 'A4',
+  );
+
+  function select(page: PageId) {
+    selected = page;
+    leftOpen = false;
+  }
+
+  function toggle(side: 'left' | 'right') {
+    if (side === 'left') {
+      leftOpen = !leftOpen;
+      rightOpen = false;
+    } else {
+      rightOpen = !rightOpen;
+      leftOpen = false;
+    }
+  }
+
+  function closeDrawers() {
+    leftOpen = false;
+    rightOpen = false;
+  }
+
+  function handleKeydown(event: KeyboardEvent) {
+    if (event.key === 'Escape') closeDrawers();
+  }
+</script>
+
+<svelte:window onkeydown={handleKeydown} />
+
+<div class="editor">
+  <header class="editor-bar">
+    <div class="identity">
+      <h1>Local Zine</h1>
+      <span class="meta">{paperLabel} · landscape</span>
+    </div>
+    <nav aria-label="Project">
+      <a href="/proof">Fold guide</a>
+    </nav>
+  </header>
+
+  <div class="editor-grid">
+    <div id="pages-pane" class="pane pane-left" class:open={leftOpen}>
+      <PanelStrip {selected} onselect={select} />
+    </div>
+
+    <section class="stage" aria-label="Sheet preview">
+      <SheetCanvas {manifest} {selected} onselect={select} />
+    </section>
+
+    <div id="page-pane" class="pane pane-right" class:open={rightOpen}>
+      <Inspector {manifest} {selected} />
+    </div>
+  </div>
+
+  <button
+    class="drawer-tab tab-left"
+    type="button"
+    aria-label={leftOpen ? 'Close pages panel' : 'Open pages panel'}
+    aria-expanded={leftOpen}
+    aria-controls="pages-pane"
+    onclick={() => toggle('left')}
+  >
+    <span aria-hidden="true">{leftOpen ? '‹' : '›'}</span>
+  </button>
+
+  <button
+    class="drawer-tab tab-right"
+    type="button"
+    aria-label={rightOpen
+      ? 'Close page settings panel'
+      : 'Open page settings panel'}
+    aria-expanded={rightOpen}
+    aria-controls="page-pane"
+    onclick={() => toggle('right')}
+  >
+    <span aria-hidden="true">{rightOpen ? '›' : '‹'}</span>
+  </button>
+
+  {#if leftOpen || rightOpen}
+    <button
+      class="backdrop"
+      type="button"
+      aria-label="Close panels"
+      onclick={closeDrawers}
+    ></button>
+  {/if}
+</div>
+
+<style>
+  .editor {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .editor-bar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.65rem clamp(0.75rem, 2vw, 1.25rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .identity {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .identity h1 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  .meta {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
+  .editor-bar nav {
+    font-size: 0.875rem;
+  }
+
+  .editor-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) 17rem;
+  }
+
+  .pane {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .pane-left {
+    border-right: 1px solid var(--line);
+  }
+
+  .pane-right {
+    border-left: 1px solid var(--line);
+  }
+
+  .stage {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0.75rem;
+  }
+
+  .drawer-tab {
+    display: none;
+  }
+
+  .backdrop {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .editor-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pane {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      z-index: 20;
+      width: min(85vw, 18rem);
+      background: var(--paper);
+      visibility: hidden;
+      transition:
+        transform 140ms ease,
+        visibility 140ms;
+    }
+
+    .pane-left {
+      left: 0;
+      transform: translateX(-100%);
+    }
+
+    .pane-right {
+      right: 0;
+      transform: translateX(100%);
+    }
+
+    .pane.open {
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .drawer-tab {
+      display: flex;
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 2.75rem;
+      height: 2.75rem;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .tab-left {
+      left: 0;
+      border-left: 0;
+    }
+
+    .tab-right {
+      right: 0;
+      border-right: 0;
+    }
+
+    .backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      border: 0;
+      background: rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pane {
+      transition: none;
+    }
+  }
+</style>

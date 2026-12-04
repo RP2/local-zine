@@ -73,6 +73,12 @@ body {
   line-height: 1.6;
 }
 
+/* Editor pages own the viewport. Panes scroll internally. */
+body.app {
+  height: 100dvh;
+  overflow: hidden;
+}
+
 ::selection {
   background: var(--ink);
   color: var(--paper);

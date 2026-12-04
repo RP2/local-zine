@@ -1,0 +1,181 @@
+import { describe, expect, it } from 'vitest';
+import {
+  SHEET_COLORS,
+  renderSheet,
+  type RenderContext,
+} from '../src/core/render';
+import { createDefaultManifest } from '../src/core/schema';
+import {
+  cutLineMm,
+  panelRectMm,
+  sheetSizeMm,
+} from '../src/core/geometry';
+import type { PageId } from '../src/core/schema';
+
+interface RectCall {
+  kind: 'fill' | 'stroke';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  style: string | object;
+  dash: number[];
+}
+
+interface LineCall {
+  points: Array<{ x: number; y: number }>;
+  style: string | object;
+  lineWidth: number;
+  dash: number[];
+}
+
+class FakeContext implements RenderContext {
+  fillStyle: string | object = '';
+  strokeStyle: string | object = '';
+  lineWidth = 1;
+
+  fills: RectCall[] = [];
+  strokes: RectCall[] = [];
+  lines: LineCall[] = [];
+
+  private dash: number[] = [];
+  private path: Array<{ x: number; y: number }> = [];
+
+  save() {}
+  restore() {}
+  scale() {}
+  beginPath() {
+    this.path = [];
+  }
+  moveTo(x: number, y: number) {
+    this.path = [{ x, y }];
+  }
+  lineTo(x: number, y: number) {
+    this.path.push({ x, y });
+  }
+  setLineDash(segments: number[]) {
+    this.dash = [...segments];
+  }
+  stroke() {
+    this.lines.push({
+      points: [...this.path],
+      style: this.strokeStyle,
+      lineWidth: this.lineWidth,
+      dash: [...this.dash],
+    });
+  }
+  fillRect(x: number, y: number, width: number, height: number) {
+    this.fills.push({
+      kind: 'fill',
+      x,
+      y,
+      width,
+      height,
+      style: this.fillStyle,
+      dash: [...this.dash],
+    });
+  }
+  strokeRect(x: number, y: number, width: number, height: number) {
+    this.strokes.push({
+      kind: 'stroke',
+      x,
+      y,
+      width,
+      height,
+      style: this.strokeStyle,
+      dash: [...this.dash],
+    });
+  }
+}
+
+function render(selected: PageId | null = null) {
+  const manifest = createDefaultManifest('letter');
+  const sheet = sheetSizeMm('letter');
+  const widthPx = 1400;
+  const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
+  const ctx = new FakeContext();
+
+  renderSheet(ctx, manifest, { widthPx, heightPx, selected });
+
+  return { ctx, sheet, manifest };
+}
+
+describe('sheet renderer', () => {
+  it('fills the whole sheet with paper', () => {
+    const { ctx, sheet } = render();
+    expect(ctx.fills[0]).toMatchObject({
+      x: 0,
+      y: 0,
+      width: sheet.widthMm,
+      height: sheet.heightMm,
+      style: SHEET_COLORS.paper,
+    });
+  });
+
+  it('draws a border and a safe margin for all eight panels', () => {
+    const { ctx } = render();
+
+    expect(ctx.strokes).toHaveLength(16);
+
+    const borders = ctx.strokes.filter((call) => call.dash.length === 0);
+    const margins = ctx.strokes.filter((call) => call.dash.length > 0);
+
+    expect(borders).toHaveLength(8);
+    expect(margins).toHaveLength(8);
+
+    for (const call of borders) {
+      expect(call.style).toBe(SHEET_COLORS.ink);
+    }
+  });
+
+  it('cuts the middle half at the sheet centre', () => {
+    const { ctx } = render();
+    const cut = cutLineMm('letter');
+
+    const line = ctx.lines.find((call) => call.style === SHEET_COLORS.cut);
+
+    expect(line).toBeDefined();
+    expect(line?.points).toHaveLength(2);
+    expect(line?.points[0].x).toBeCloseTo(cut.x, 10);
+    expect(line?.points[0].y).toBeCloseTo(cut.y, 10);
+    expect(line?.points[1].x).toBeCloseTo(cut.x + cut.length, 10);
+    expect(line?.points[1].y).toBeCloseTo(cut.y, 10);
+  });
+
+  it('marks both fold axes', () => {
+    const { ctx, sheet } = render();
+    const folds = ctx.lines.filter(
+      (call) => call.style === SHEET_COLORS.fold && call.points.length === 2,
+    );
+
+    const horizontal = folds.find(
+      (call) =>
+        Math.abs(call.points[0].y - sheet.heightMm / 2) < 1e-9 &&
+        Math.abs(call.points[1].y - sheet.heightMm / 2) < 1e-9,
+    );
+    const vertical = folds.find(
+      (call) =>
+        Math.abs(call.points[0].x - sheet.widthMm / 2) < 1e-9 &&
+        Math.abs(call.points[1].x - sheet.widthMm / 2) < 1e-9,
+    );
+
+    expect(horizontal).toBeDefined();
+    expect(vertical).toBeDefined();
+  });
+
+  it('tints the selected panel without moving its border', () => {
+    const { ctx } = render('front-cover');
+    const rect = panelRectMm('letter', 1, 1);
+
+    const tint = ctx.fills.find(
+      (call) => call.style === SHEET_COLORS.selection,
+    );
+
+    expect(tint).toMatchObject({
+      x: rect.x,
+      y: rect.y,
+      width: rect.width,
+      height: rect.height,
+    });
+  });
+});
