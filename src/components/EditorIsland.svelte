@@ -1,4 +1,9 @@
 <script lang="ts">
+  import {
+    downloadBlob,
+    exportJpeg,
+    exportPdf,
+  } from '../browser/export';
   import { importPhoto } from '../browser/media';
   import type { ImportedMedia } from '../browser/media';
   import { PAPER_SIZES, createDefaultManifest } from '../core/schema';
@@ -15,6 +20,9 @@
   let media = $state<Record<string, ImportedMedia>>({});
   let importing = $state(false);
   let importError = $state('');
+  let exporting = $state(false);
+  let exportError = $state('');
+  let exportOpen = $state(false);
 
   function blurActive() {
     if (document.activeElement instanceof HTMLElement) {
@@ -117,6 +125,25 @@
     manifest.pages[selected].panY = 0;
   }
 
+  async function downloadExport(format: 'jpg' | 'pdf') {
+    exportError = '';
+    exporting = true;
+
+    try {
+      const result =
+        format === 'jpg'
+          ? await exportJpeg(manifest, media)
+          : await exportPdf(manifest, media);
+      downloadBlob(result.blob, result.filename);
+      exportOpen = false;
+    } catch (error) {
+      exportError =
+        error instanceof Error ? error.message : 'Could not export.';
+    } finally {
+      exporting = false;
+    }
+  }
+
   function toggle(side: 'left' | 'right') {
     if (side === 'left') {
       if (leftOpen) {
@@ -167,6 +194,32 @@
         </button>
       {/each}
     </div>
+
+    <details class="export" bind:open={exportOpen}>
+      <summary>Export</summary>
+      <div class="export-menu">
+        <button
+          type="button"
+          onclick={() => downloadExport('jpg')}
+          disabled={exporting}
+        >
+          JPG · 300 DPI
+        </button>
+        <button
+          type="button"
+          onclick={() => downloadExport('pdf')}
+          disabled={exporting}
+        >
+          PDF · 300 DPI
+        </button>
+
+        {#if exporting}
+          <p>Working…</p>
+        {:else if exportError}
+          <p role="alert">{exportError}</p>
+        {/if}
+      </div>
+    </details>
 
     <nav aria-label="Project">
       <a href="/proof">Fold guide</a>
@@ -315,6 +368,85 @@
     z-index: 1;
     outline: 2px solid var(--focus);
     outline-offset: 2px;
+  }
+
+  .export {
+    position: relative;
+  }
+
+  .export summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    border: 1px solid var(--line);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .export summary::-webkit-details-marker,
+  .export summary::marker {
+    display: none;
+    content: '';
+  }
+
+  .export[open] summary {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .export summary:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .export-menu {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    z-index: 40;
+    display: grid;
+    min-width: 11rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .export-menu button {
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--line-soft);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .export-menu button:last-of-type {
+    border-bottom: 0;
+  }
+
+  .export-menu button:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .export-menu button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+
+  .export-menu p {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
   .editor-grid {

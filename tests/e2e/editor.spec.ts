@@ -1,4 +1,57 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Download } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
+
+async function bytesOf(download: Download): Promise<Uint8Array> {
+  const stream = await (
+    download as unknown as {
+      createReadStream(): Promise<AsyncIterable<Uint8Array>>;
+    }
+  ).createReadStream();
+
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of stream) {
+    chunks.push(new Uint8Array(chunk));
+  }
+
+  const out = new Uint8Array(
+    chunks.reduce((total, chunk) => total + chunk.length, 0),
+  );
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return out;
+}
+
+function jpegSize(bytes: Uint8Array): { width: number; height: number } {
+  let index = 2;
+
+  while (index < bytes.length) {
+    if (bytes[index] !== 0xff) {
+      index += 1;
+      continue;
+    }
+
+    const marker = bytes[index + 1];
+    index += 2;
+
+    if (marker === 0xd8 || marker === 0xd9) continue;
+    if (marker === 0xda) break;
+
+    const length = (bytes[index] << 8) | bytes[index + 1];
+    if (marker >= 0xc0 && marker <= 0xc2) {
+      return {
+        height: (bytes[index + 3] << 8) | bytes[index + 4],
+        width: (bytes[index + 5] << 8) | bytes[index + 6],
+      };
+    }
+
+    index += length;
+  }
+
+  throw new Error('JPEG size not found');
+}
 
 test('renders the sheet, selects pages, and makes no external requests', async ({
   page,
@@ -48,6 +101,45 @@ test('renders the sheet, selects pages, and makes no external requests', async (
   await expect(inspector).toContainText('Front cover');
 
   expect(external).toEqual([]);
+});
+
+test('exports a 300 DPI JPG and PDF', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Title', { exact: true }).fill('Summer Nights');
+  await page
+    .locator('input[type=file]')
+    .setInputFiles('tests/fixtures/photo.jpg');
+  await expect(
+    page.getByRole('complementary', { name: 'Selected page' }),
+  ).toContainText('600 × 400 px');
+
+  const jpgDownload = page.waitForEvent('download');
+  await page.locator('summary').click();
+  await page.getByRole('button', { name: /JPG/ }).click();
+  const jpg = await jpgDownload;
+
+  expect(jpg.suggestedFilename()).toMatch(
+    /^summer-nights-\d{4}-\d{2}-\d{2}\.jpg$/,
+  );
+  expect(jpegSize(await bytesOf(jpg))).toEqual({
+    width: 3300,
+    height: 2550,
+  });
+
+  const pdfDownload = page.waitForEvent('download');
+  await page.locator('summary').click();
+  await page.getByRole('button', { name: /PDF/ }).click();
+  const pdf = await pdfDownload;
+
+  expect(pdf.suggestedFilename()).toMatch(
+    /^summer-nights-\d{4}-\d{2}-\d{2}\.pdf$/,
+  );
+
+  const doc = await PDFDocument.load(await bytesOf(pdf));
+  const pdfPage = doc.getPages()[0];
+  expect(pdfPage.getWidth()).toBeCloseTo(792, 1);
+  expect(pdfPage.getHeight()).toBeCloseTo(612, 1);
 });
 
 test('switches between US Letter and A4', async ({ page }) => {

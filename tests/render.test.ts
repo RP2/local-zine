@@ -146,14 +146,17 @@ class FakeContext implements RenderContext {
   }
 }
 
-function render(selected: PageId | null = null) {
+function render(
+  selected: PageId | null = null,
+  guides: 'editor' | 'print' = 'editor',
+) {
   const manifest = createDefaultManifest('letter');
   const sheet = sheetSizeMm('letter');
   const widthPx = 1400;
   const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
   const ctx = new FakeContext();
 
-  renderSheet(ctx, manifest, { widthPx, heightPx, selected });
+  renderSheet(ctx, manifest, { widthPx, heightPx, selected, guides });
 
   return { ctx, sheet, manifest };
 }
@@ -329,6 +332,32 @@ describe('sheet renderer', () => {
     expect(texts).toContain('A PHOTO ZINE');
     expect(texts).toContain('RILEY');
     expect(texts).toContain('At the lake');
+  });
+
+  it('prints only fold and cut guides', () => {
+    const { ctx } = render('front-cover', 'print');
+
+    expect(ctx.strokes).toHaveLength(0);
+
+    const selection = ctx.fills.filter(
+      (call) => call.style === SHEET_COLORS.selection,
+    );
+    expect(selection).toHaveLength(0);
+
+    const folds = ctx.lines.filter(
+      (call) => call.style === SHEET_COLORS.fold,
+    );
+    expect(folds).toHaveLength(4);
+
+    const cut = ctx.lines.filter(
+      (call) => call.style === SHEET_COLORS.cut,
+    );
+    expect(cut).toHaveLength(1);
+
+    const ink = ctx.lines.filter(
+      (call) => call.style === SHEET_COLORS.ink,
+    );
+    expect(ink).toHaveLength(0);
   });
 
   it('tints the selected panel without moving its border', () => {
