@@ -31,4 +31,4 @@ Library, accounts, sharing, publishing, server storage, analytics, multi-photo p
 
 GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later). See [LICENSE](LICENSE).
 
-If you host a modified version, you must offer its source to users. The canonical source is this repository. The deployed app links back here in the footer.
+If you host a modified version, you must offer its source to users. The canonical source is [github.com/RP2/local-zine](https://github.com/RP2/local-zine). The deployed app links back here in the footer.

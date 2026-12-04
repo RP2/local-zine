@@ -64,6 +64,11 @@ test('renders the sheet, selects pages, and makes no external requests', async (
 
   await page.goto('/');
 
+  await expect(page.getByRole('link', { name: 'Source' })).toHaveAttribute(
+    'href',
+    'https://github.com/RP2/local-zine',
+  );
+
   await expect(page.getByRole('heading', { name: 'Local Zine' })).toBeVisible();
 
   const pages = page
