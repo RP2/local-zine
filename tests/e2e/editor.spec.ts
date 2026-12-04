@@ -108,7 +108,7 @@ test('exports a 300 DPI JPG and PDF', async ({ page }) => {
 
   await page.getByLabel('Title', { exact: true }).fill('Summer Nights');
   await page
-    .locator('input[type=file]')
+    .locator('input[type=file][accept*="image"]')
     .setInputFiles('tests/fixtures/photo.jpg');
   await expect(
     page.getByRole('complementary', { name: 'Selected page' }),
@@ -179,7 +179,7 @@ test('imports a photo, changes fit, and pans', async ({ page }) => {
   await expect(inspector).toContainText('No photo on this page');
 
   await page
-    .locator('input[type=file]')
+    .locator('input[type=file][accept*="image"]')
     .setInputFiles('tests/fixtures/photo.jpg');
   await expect(inspector).toContainText('600 × 400 px');
   await expect(
@@ -216,7 +216,7 @@ test('loads a photo on all eight pages', async ({ page }) => {
   const pages = page
     .getByRole('navigation', { name: 'Pages' })
     .getByRole('button');
-  const input = page.locator('input[type=file]');
+  const input = page.locator('input[type=file][accept*="image"]');
   const inspector = page.getByRole('complementary', {
     name: 'Selected page',
   });
@@ -232,7 +232,7 @@ test('rejects a HEIC file with a clear message', async ({ page }) => {
   await page.goto('/');
 
   await page
-    .locator('input[type=file]')
+    .locator('input[type=file][accept*="image"]')
     .setInputFiles('tests/fixtures/sample.heic');
 
   await expect(
@@ -261,6 +261,78 @@ test('edits cover text and a caption', async ({ page }) => {
   await expect(page.getByLabel('Caption')).toHaveValue(
     'At the lake, late afternoon.',
   );
+});
+
+test('autosaves and restores after reload', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Title', { exact: true }).fill('Persisted');
+  await page
+    .locator('input[type=file][accept*="image"]')
+    .setInputFiles('tests/fixtures/photo.jpg');
+
+  const inspector = page.getByRole('complementary', {
+    name: 'Selected page',
+  });
+  await expect(inspector).toContainText('600 × 400 px');
+  await page.waitForTimeout(800);
+
+  await page.reload();
+
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue(
+    'Persisted',
+  );
+  await expect(inspector).toContainText('600 × 400 px');
+});
+
+test('round-trips a .zine file and resets', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Title', { exact: true }).fill('Zine Trip');
+  await page
+    .locator('input[type=file][accept*="image"]')
+    .setInputFiles('tests/fixtures/photo.jpg');
+
+  const inspector = page.getByRole('complementary', {
+    name: 'Selected page',
+  });
+  await expect(inspector).toContainText('600 × 400 px');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('summary').click();
+  await page.getByRole('button', { name: 'Save .zine' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(
+    /^zine-trip-\d{4}-\d{2}-\d{2}\.zine$/,
+  );
+  await download.saveAs('/tmp/opencode/roundtrip.zine');
+
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue('');
+
+  await page.locator('summary').click();
+  const chooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /Open \.zine/ }).click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles('/tmp/opencode/roundtrip.zine');
+
+  await expect(page.getByLabel('Title', { exact: true })).toHaveValue(
+    'Zine Trip',
+  );
+  await expect(inspector).toContainText('600 × 400 px');
+});
+
+test('rejects a malformed .zine', async ({ page }) => {
+  await page.goto('/');
+
+  await page.locator('summary').click();
+  const chooserPromise = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /Open \.zine/ }).click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles('tests/fixtures/bad.zine');
+
+  await expect(page.getByRole('alert')).toContainText(/valid \.zine|manifest/i);
 });
 
 test.describe('short desktop', () => {
@@ -388,7 +460,7 @@ test.describe('narrow screen', () => {
       .getByRole('button', { name: 'Open page settings panel' })
       .click();
     await page
-      .locator('input[type=file]')
+      .locator('input[type=file][accept*="image"]')
       .setInputFiles('tests/fixtures/photo.jpg');
 
     const inspector = page.getByRole('complementary', {

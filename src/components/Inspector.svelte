@@ -18,6 +18,7 @@
       value: string,
     ) => void;
     oncaptionchange: (value: string) => void;
+    onreset: () => void;
   }
 
   let {
@@ -32,6 +33,7 @@
     onresetpan,
     oncoverchange,
     oncaptionchange,
+    onreset,
   }: Props = $props();
 
   const labels: Record<PageId, string> = {
@@ -46,6 +48,7 @@
   };
 
   let fileInput: HTMLInputElement | undefined = $state();
+  let confirmingReset = $state(false);
 
   const panel = $derived(panelForPage(selected));
   const rect = $derived(panelRectMm(manifest.paper, panel.col, panel.row));
@@ -208,6 +211,39 @@
   {#if mediaRef}
     <p class="hint">Drag the photo on the sheet to pan. Pan stays clamped.</p>
   {/if}
+
+  <section class="reset">
+    {#if confirmingReset}
+      <p>Clear every photo and text?</p>
+      <div class="actions">
+        <button
+          type="button"
+          class="button"
+          onclick={() => {
+            confirmingReset = false;
+            onreset();
+          }}
+        >
+          Clear
+        </button>
+        <button
+          type="button"
+          class="button"
+          onclick={() => (confirmingReset = false)}
+        >
+          Cancel
+        </button>
+      </div>
+    {:else}
+      <button
+        type="button"
+        class="button"
+        onclick={() => (confirmingReset = true)}
+      >
+        Start over
+      </button>
+    {/if}
+  </section>
 </aside>
 
 <style>
@@ -374,5 +410,23 @@
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.8125rem;
+  }
+
+  .reset {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .reset > .button {
+    width: 100%;
+  }
+
+  .reset p {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
   }
 </style>

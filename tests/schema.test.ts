@@ -52,6 +52,28 @@ describe('manifest', () => {
     expect(() => manifestSchema.parse({ ...manifest, pages })).toThrow();
   });
 
+  it('rejects unsafe media ids', () => {
+    expect(() =>
+      manifestSchema.parse({
+        ...createDefaultManifest(),
+        media: { '../evil': { width: 1, height: 1 } },
+      }),
+    ).toThrow();
+
+    expect(() =>
+      manifestSchema.parse({
+        ...createDefaultManifest(),
+        pages: {
+          ...createDefaultManifest().pages,
+          p1: {
+            ...createDefaultManifest().pages.p1,
+            mediaId: '../evil',
+          },
+        },
+      }),
+    ).toThrow();
+  });
+
   it('drops unknown fields instead of carrying them into the manifest', () => {
     const parsed = manifestSchema.parse({
       ...createDefaultManifest(),

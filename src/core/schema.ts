@@ -20,8 +20,10 @@ export type PaperSize = (typeof PAPER_SIZES)[number];
 export const FIT_MODES = ['cover', 'contain'] as const;
 export type FitMode = (typeof FIT_MODES)[number];
 
+export const MEDIA_ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
+
 export const pageSchema = z.object({
-  mediaId: z.string().nullable().default(null),
+  mediaId: z.string().regex(MEDIA_ID_PATTERN).nullable().default(null),
   fit: z.enum(FIT_MODES).default('cover'),
   panX: z.number().default(0),
   panY: z.number().default(0),
@@ -53,7 +55,9 @@ export const manifestSchema = z.object({
     p6: pageSchema,
     'back-cover': pageSchema,
   }),
-  media: z.record(z.string(), mediaRefSchema).default({}),
+  media: z
+    .record(z.string().regex(MEDIA_ID_PATTERN), mediaRefSchema)
+    .default({}),
 });
 
 export type ZinePage = z.infer<typeof pageSchema>;

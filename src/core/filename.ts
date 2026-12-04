@@ -11,7 +11,7 @@ export function slugify(value: string): string {
 
 export function exportFilename(
   title: string,
-  extension: 'jpg' | 'pdf',
+  extension: 'jpg' | 'pdf' | 'zine',
   date: Date = new Date(),
 ): string {
   const base = slugify(title) || 'local-zine';

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy, onMount } from 'svelte';
   import {
     downloadBlob,
     exportJpeg,
@@ -6,13 +7,24 @@
   } from '../browser/export';
   import { importPhoto } from '../browser/media';
   import type { ImportedMedia } from '../browser/media';
+  import {
+    clearZine,
+    loadZine,
+    saveZine,
+  } from '../browser/storage';
+  import { exportZine, hydrateZine, importZine } from '../browser/zine';
   import { PAPER_SIZES, createDefaultManifest } from '../core/schema';
-  import type { FitMode, PageId, PaperSize } from '../core/schema';
+  import type {
+    FitMode,
+    PageId,
+    PaperSize,
+    ZineManifest,
+  } from '../core/schema';
   import Inspector from './Inspector.svelte';
   import PanelStrip from './PanelStrip.svelte';
   import SheetCanvas from './SheetCanvas.svelte';
 
-  const manifest = $state(createDefaultManifest('letter'));
+  let manifest = $state(createDefaultManifest('letter'));
   let selected = $state<PageId>('front-cover');
   let leftOpen = $state(false);
   let rightOpen = $state(false);
@@ -23,6 +35,103 @@
   let exporting = $state(false);
   let exportError = $state('');
   let exportOpen = $state(false);
+  let ready = $state(false);
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  let zineInput: HTMLInputElement | undefined = $state();
+
+  onMount(async () => {
+    try {
+      const stored = await loadZine();
+      if (stored) {
+        const loaded = await hydrateZine(stored.manifest, stored.media);
+        manifest = loaded.manifest;
+        media = loaded.media;
+      }
+    } catch {
+      // Corrupt storage: keep the default zine.
+    } finally {
+      ready = true;
+    }
+  });
+
+  onDestroy(() => {
+    if (saveTimer) clearTimeout(saveTimer);
+  });
+
+  $effect(() => {
+    if (!ready) return;
+
+    const snapshot = JSON.parse(
+      JSON.stringify(manifest),
+    ) as ZineManifest;
+    const blobs: Record<string, Blob> = {};
+
+    for (const [id, item] of Object.entries(media)) {
+      blobs[id] = item.blob;
+    }
+
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveZine(snapshot, blobs).catch(() => {});
+    }, 400);
+  });
+
+  async function saveZineFile() {
+    exportError = '';
+    exporting = true;
+
+    try {
+      const result = await exportZine(manifest, media);
+      downloadBlob(result.blob, result.filename);
+      exportOpen = false;
+    } catch (error) {
+      exportError =
+        error instanceof Error ? error.message : 'Could not save the .zine.';
+    } finally {
+      exporting = false;
+    }
+  }
+
+  async function openZineFile(file: File) {
+    if (exporting) return;
+
+    exportError = '';
+    exporting = true;
+
+    try {
+      const loaded = await importZine(file);
+      for (const item of Object.values(media)) item.bitmap.close();
+      manifest = loaded.manifest;
+      media = loaded.media;
+      selected = 'front-cover';
+      exportOpen = false;
+    } catch (error) {
+      exportError =
+        error instanceof Error
+          ? error.message
+          : 'Could not open that .zine.';
+    } finally {
+      exporting = false;
+    }
+  }
+
+  function handleZineFile(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void openZineFile(file);
+  }
+
+  function resetZine() {
+    const paper = manifest.paper;
+    for (const item of Object.values(media)) item.bitmap.close();
+    media = {};
+    manifest = createDefaultManifest(paper);
+    selected = 'front-cover';
+    importError = '';
+    exportError = '';
+    clearZine().catch(() => {});
+  }
 
   function blurActive() {
     if (document.activeElement instanceof HTMLElement) {
@@ -212,6 +321,16 @@
         >
           PDF · 300 DPI
         </button>
+        <button type="button" onclick={saveZineFile} disabled={exporting}>
+          Save .zine
+        </button>
+        <button
+          type="button"
+          onclick={() => zineInput?.click()}
+          disabled={exporting}
+        >
+          Open .zine…
+        </button>
 
         {#if exporting}
           <p>Working…</p>
@@ -220,6 +339,14 @@
         {/if}
       </div>
     </details>
+
+    <input
+      bind:this={zineInput}
+      type="file"
+      accept=".zine,application/zip,application/octet-stream"
+      hidden
+      onchange={handleZineFile}
+    />
 
     <nav aria-label="Project">
       <a href="/proof">Fold guide</a>
@@ -255,6 +382,7 @@
         onresetpan={resetPan}
         oncoverchange={setCover}
         oncaptionchange={setCaption}
+        onreset={resetZine}
       />
     </div>
 

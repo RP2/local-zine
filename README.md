@@ -7,8 +7,8 @@ Local Zine is a local-first, browser-based photo zine maker. Upload photos, lay 
 ## Status
 
 In development. The fold proof, editor shell, sheet preview, photo import,
-cover/caption text, and 300 DPI JPG/PDF export are built. PWA, deploy, and the
-final print proof are next.
+cover/caption text, 300 DPI JPG/PDF export, IndexedDB autosave, and `.zine`
+project files are built. PWA, deploy, and the final print proof are next.
 
 ## Read first
 
