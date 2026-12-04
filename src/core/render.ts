@@ -183,6 +183,13 @@ export function renderSheet(
   }
 
   const cut = cutLineMm(manifest.paper);
+
+  // Paper underlay so the cut reads over any photo, including red content.
+  ctx.setLineDash([]);
+  ctx.strokeStyle = SHEET_COLORS.paper;
+  ctx.lineWidth = hairline * 4;
+  line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
+
   ctx.setLineDash([2, 1.5]);
   ctx.strokeStyle = SHEET_COLORS.cut;
   ctx.lineWidth = hairline * 2;

@@ -225,6 +225,22 @@ describe('sheet renderer', () => {
     expect(line?.points[1].y).toBeCloseTo(cut.y, 10);
   });
 
+  it('lays a paper underlay beneath the cut', () => {
+    const { ctx } = render();
+    const cut = cutLineMm('letter');
+
+    const underlay = ctx.lines.find(
+      (call) =>
+        call.style === SHEET_COLORS.paper && call.points.length === 2,
+    );
+
+    expect(underlay).toBeDefined();
+    expect(underlay?.points[0].x).toBeCloseTo(cut.x, 10);
+    expect(underlay?.points[0].y).toBeCloseTo(cut.y, 10);
+    expect(underlay?.points[1].x).toBeCloseTo(cut.x + cut.length, 10);
+    expect(underlay?.dash).toEqual([]);
+  });
+
   it('marks both fold axes', () => {
     const { ctx, sheet } = render();
     const folds = ctx.lines.filter(
