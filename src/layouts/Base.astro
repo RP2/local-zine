@@ -1,0 +1,31 @@
+---
+import '../styles/app.css';
+import { SITE_NAME, SOURCE_URL } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = SITE_NAME,
+  description = 'One sheet. Eight pages. Nothing uploaded.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+    <footer class="site-footer">
+      <span>{SITE_NAME} · AGPL-3.0-or-later</span>
+      <a href={SOURCE_URL} rel="noopener">Source</a>
+    </footer>
+  </body>
+</html>

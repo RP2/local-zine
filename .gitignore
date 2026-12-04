@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.output/
+coverage/
+playwright-report/
+test-results/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+# Private working notes (not part of the public repo)
+docs/internal/
