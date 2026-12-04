@@ -118,6 +118,24 @@ test('imports a photo, changes fit, and pans', async ({ page }) => {
   await expect(inspector).not.toContainText('0.00, 0.00');
 });
 
+test('loads a photo on all eight pages', async ({ page }) => {
+  await page.goto('/');
+
+  const pages = page
+    .getByRole('navigation', { name: 'Pages' })
+    .getByRole('button');
+  const input = page.locator('input[type=file]');
+  const inspector = page.getByRole('complementary', {
+    name: 'Selected page',
+  });
+
+  for (let index = 0; index < 8; index += 1) {
+    await pages.nth(index).click();
+    await input.setInputFiles('tests/fixtures/photo.jpg');
+    await expect(inspector).toContainText('600 × 400 px');
+  }
+});
+
 test('rejects a HEIC file with a clear message', async ({ page }) => {
   await page.goto('/');
 
