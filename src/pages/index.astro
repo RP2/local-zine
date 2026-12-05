@@ -1,14 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
-import EditorIsland from '../components/EditorIsland.svelte';
 ---
 
 <Base
   app
   description="A local-first, privacy-first photo zine maker. One sheet, eight pages."
 >
-  <EditorIsland client:only="svelte" />
+  <div id="editor-root"></div>
   <noscript>
     <p class="muted">Local Zine needs JavaScript to edit the sheet.</p>
   </noscript>
 </Base>
+
+<script>
+  import { mount } from 'svelte';
+  import EditorIsland from '../components/EditorIsland.svelte';
+
+  const target = document.getElementById('editor-root');
+  if (target) mount(EditorIsland, { target });
+</script>

@@ -6,13 +6,19 @@ interface Props {
   title?: string;
   description?: string;
   app?: boolean;
+  noindex?: boolean;
 }
 
 const {
   title = SITE_NAME,
   description = 'One sheet. Eight pages. Nothing uploaded.',
   app = false,
+  noindex = false,
 } = Astro.props;
+
+const site = Astro.site ?? new URL('https://local-zine.pages.dev');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = new URL('/icons/icon-512.png', site).href;
 ---
 
 <!doctype html>
@@ -20,7 +26,31 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
     <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script defer src="/registerSW.js"></script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta
+      property="og:image:alt"
+      content="Local Zine — one sheet, eight pages, nothing uploaded"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
     <title>{title}</title>
   </head>
   <body class={app ? 'app' : undefined}>

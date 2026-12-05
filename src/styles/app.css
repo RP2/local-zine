@@ -73,6 +73,11 @@ body {
   line-height: 1.6;
 }
 
+/* The editor mounts into this node; it must not add a layout box. */
+#editor-root {
+  display: contents;
+}
+
 /* Editor pages own the viewport. Panes scroll internally. */
 body.app {
   height: 100dvh;

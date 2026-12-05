@@ -287,8 +287,5 @@ const panels = [...IMPOSITION].sort(
     </p>
   </main>
 
-  <script>
-    const printButton = document.getElementById('print-sheet');
-    printButton?.addEventListener('click', () => window.print());
-  </script>
+  <script is:inline defer src="/print.js"></script>
 </Base>
