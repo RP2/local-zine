@@ -6,9 +6,10 @@ import { join } from 'node:path';
 import workboxBuild from 'workbox-build';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Set PUBLIC_SITE_URL in Cloudflare Pages to the production origin.
-// The fallback keeps local builds deterministic.
-const site = process.env.PUBLIC_SITE_URL ?? 'https://local-zine.pages.dev';
+// The production origin. Set PUBLIC_SITE_URL only to override it for a
+// preview deployment or a domain move.
+const site =
+  process.env.PUBLIC_SITE_URL ?? 'https://zine.rileyperalta.com';
 
 // Vite reports `build.ssr: true` during Astro's build, so vite-plugin-pwa
 // skips its own closeBundle. Generate the precache service worker after the

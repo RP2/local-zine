@@ -34,8 +34,10 @@ Cloudflare Pages, static assets only:
 
 - Build command: `npm run build`
 - Build output directory: `dist`
+- Node 24, pinned in `.nvmrc`.
 - No adapter, no Functions, no `functions/` directory.
-- Set `PUBLIC_SITE_URL` to the production origin.
+- Production origin: `https://zine.rileyperalta.com`, set in `astro.config.mjs`.
+  Set `PUBLIC_SITE_URL` only to override it for a preview or a domain move.
 
 Make this repository public before deploying. The app footer links to
 `SOURCE_URL` in `src/site.ts`, which keeps the AGPL section 13 source offer

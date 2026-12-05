@@ -120,7 +120,7 @@ test('boots under the shipped CSP', async ({ page }) => {
   expect(violations).toEqual([]);
 });
 
-test('built HTML has no inline scripts and ships the headers file', () => {
+test('built output has no inline scripts and ships deploy files', () => {
   for (const file of htmlFiles('dist')) {
     const html = readFileSync(file, 'utf8');
     expect(html, file).not.toMatch(/<script\b(?![^>]*\bsrc=)[^>]*>/i);
@@ -128,5 +128,11 @@ test('built HTML has no inline scripts and ships the headers file', () => {
 
   expect(readFileSync('dist/_headers', 'utf8')).toBe(
     readFileSync('public/_headers', 'utf8'),
+  );
+
+  const robots = readFileSync('dist/robots.txt', 'utf8');
+  expect(robots).toContain('User-agent: *');
+  expect(robots).toContain(
+    'Sitemap: https://zine.rileyperalta.com/sitemap-index.xml',
   );
 });
