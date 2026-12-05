@@ -7,8 +7,9 @@ Local Zine is a local-first, browser-based photo zine maker. Upload photos, lay 
 ## Status
 
 In development. The fold proof, editor shell, sheet preview, photo import,
-cover/caption text, 300 DPI JPG/PDF export, IndexedDB autosave, and `.zine`
-project files are built. PWA, deploy, and the final print proof are next.
+cover/caption text, 300 DPI JPG/PDF export, IndexedDB autosave, `.zine` project
+files, PWA precache, CSP headers, and deploy prep are built. The final printed
+proof is next.
 
 ## Read first
 
@@ -26,6 +27,32 @@ A classic one-page zine: one sheet, one cut, eight pages. Supports US Letter and
 ## Non-goals for the MVP
 
 Library, accounts, sharing, publishing, server storage, analytics, multi-photo pages, filters, A3, duplex, saddle stitch.
+
+## Deploy
+
+Cloudflare Pages, static assets only:
+
+- Build command: `npm run build`
+- Build output directory: `dist`
+- No adapter, no Functions, no `functions/` directory.
+- Set `PUBLIC_SITE_URL` to the production origin.
+
+Make this repository public before deploying. The app footer links to
+`SOURCE_URL` in `src/site.ts`, which keeps the AGPL section 13 source offer
+valid for the hosted copy. Do not change that URL unless the repository moves.
+
+## Print proof
+
+Run this after a production build or deploy:
+
+1. Open the app, add photos, and fill the title and one caption.
+2. Export the PDF.
+3. Print at 100 percent or actual size on US Letter or A4, landscape,
+   single-sided. Do not use fit to page.
+4. Cut and fold the sheet with [docs/FOLD.md](docs/FOLD.md).
+5. Check that the front cover is on top, pages 1 through 6 read upright in
+   order, and the back cover is last.
+6. Photograph the folded zine and keep the photo with the release notes.
 
 ## License
 
