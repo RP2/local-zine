@@ -34,6 +34,21 @@ The front cover and back cover. The front cover carries the title, subtitle, and
 
 Text attached to a page, drawn over or under the photo.
 
+## Spread image
+
+One photo shared by the two facing pages of an interior spread, crossing the
+fold. The front and back covers are single pages.
+
+## Gutter
+
+The fold between two facing pages. Keep faces and text clear of it when an
+image crosses a spread.
+
+## Text background
+
+The bar behind cover text or a caption. It can be off, in which case the text
+gets an outline instead.
+
 ## Fit
 
 How a photo fills its panel. Cover fills the panel and crops overflow. Contain shows the whole photo and leaves paper visible.
