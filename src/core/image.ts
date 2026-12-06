@@ -1,4 +1,4 @@
-import type { FitMode } from './schema';
+import type { FitMode, ImageRotation } from './schema';
 
 export interface ImageLayoutInput {
   panelWidth: number;
@@ -8,6 +8,8 @@ export interface ImageLayoutInput {
   fit: FitMode;
   panX: number;
   panY: number;
+  zoom?: number;
+  rotation?: ImageRotation;
 }
 
 export interface ImageLayout {
@@ -20,11 +22,24 @@ export interface ImageLayout {
   /** Free space per axis. Negative when cover overflows the panel. */
   slackX: number;
   slackY: number;
+  rotation: ImageRotation;
+  /** Unrotated image size after scaling, for drawImage. */
+  drawWidth: number;
+  drawHeight: number;
 }
 
 export function clampPan(value: number): number {
   if (!Number.isFinite(value)) return 0;
   return Math.min(1, Math.max(-1, value));
+}
+
+export function clampZoom(value: number): number {
+  if (!Number.isFinite(value)) return 1;
+  return Math.min(3, Math.max(1, value));
+}
+
+function normalizeRotation(value: number | undefined): ImageRotation {
+  return value === 90 || value === 180 || value === 270 ? value : 0;
 }
 
 /**
@@ -37,20 +52,26 @@ export function clampPan(value: number): number {
 export function layoutImage(input: ImageLayoutInput): ImageLayout {
   const panX = clampPan(input.panX);
   const panY = clampPan(input.panY);
+  const zoom = clampZoom(input.zoom ?? 1);
+  const rotation = normalizeRotation(input.rotation);
+  const quarter = rotation === 90 || rotation === 270;
+  const imageWidth = quarter ? input.imageHeight : input.imageWidth;
+  const imageHeight = quarter ? input.imageWidth : input.imageHeight;
 
-  const scale =
+  const baseScale =
     input.fit === 'cover'
       ? Math.max(
-          input.panelWidth / input.imageWidth,
-          input.panelHeight / input.imageHeight,
+          input.panelWidth / imageWidth,
+          input.panelHeight / imageHeight,
         )
       : Math.min(
-          input.panelWidth / input.imageWidth,
-          input.panelHeight / input.imageHeight,
+          input.panelWidth / imageWidth,
+          input.panelHeight / imageHeight,
         );
+  const scale = baseScale * zoom;
 
-  const width = input.imageWidth * scale;
-  const height = input.imageHeight * scale;
+  const width = imageWidth * scale;
+  const height = imageHeight * scale;
   const slackX = input.panelWidth - width;
   const slackY = input.panelHeight - height;
 
@@ -62,6 +83,9 @@ export function layoutImage(input: ImageLayoutInput): ImageLayout {
     scale,
     slackX,
     slackY,
+    rotation,
+    drawWidth: quarter ? height : width,
+    drawHeight: quarter ? width : height,
   };
 }
 

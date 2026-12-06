@@ -9,6 +9,7 @@ import {
   cutLineMm,
   panelRectMm,
   sheetSizeMm,
+  spreadRectMm,
 } from '../src/core/geometry';
 import { layoutImage } from '../src/core/image';
 import type { PageId } from '../src/core/schema';
@@ -53,7 +54,9 @@ class FakeContext implements RenderContext {
   > = [];
   font = '';
   textBaseline = '';
+  lineJoin = 'miter';
   texts: Array<{ text: string; x: number; y: number; font: string }> = [];
+  outlined: Array<{ text: string; x: number; y: number; font: string }> = [];
 
   private dash: number[] = [];
   private path: Array<{ x: number; y: number }> = [];
@@ -104,6 +107,9 @@ class FakeContext implements RenderContext {
   }
   fillText(text: string, x: number, y: number) {
     this.texts.push({ text, x, y, font: this.font });
+  }
+  strokeText(text: string, x: number, y: number) {
+    this.outlined.push({ text, x, y, font: this.font });
   }
   moveTo(x: number, y: number) {
     this.path = [{ x, y }];
@@ -325,6 +331,131 @@ describe('sheet renderer', () => {
     expect(draw.dy).toBeCloseTo(layout.y, 10);
     expect(draw.dw).toBeCloseTo(layout.width, 10);
     expect(draw.dh).toBeCloseTo(layout.height, 10);
+  });
+
+  it('draws an interior spread once across both panels', () => {
+    const manifest = createDefaultManifest('letter');
+    manifest.spreads['p3-p4'] = {
+      mediaId: 'photo',
+      fit: 'cover',
+      panX: 0,
+      panY: 0,
+      zoom: 1,
+      rotation: 0,
+    };
+    manifest.media.photo = { width: 200, height: 100 };
+
+    const ctx = new FakeContext();
+    const sheet = sheetSizeMm('letter');
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, {
+      widthPx,
+      heightPx,
+      media: () => ({ image: {} as CanvasImageSource, width: 200, height: 100 }),
+    });
+
+    expect(ctx.images).toHaveLength(1);
+
+    const union = spreadRectMm('letter', 'p3-p4');
+    const layout = layoutImage({
+      panelWidth: union.width,
+      panelHeight: union.height,
+      imageWidth: 200,
+      imageHeight: 100,
+      fit: 'cover',
+      panX: 0,
+      panY: 0,
+    });
+    const draw = ctx.images[0];
+
+    expect(draw.rotation).toBeCloseTo(Math.PI, 10);
+    expect(draw.dx).toBeCloseTo(layout.x, 10);
+    expect(draw.dy).toBeCloseTo(layout.y, 10);
+    expect(draw.dw).toBeCloseTo(layout.width, 10);
+    expect(draw.dh).toBeCloseTo(layout.height, 10);
+  });
+
+  it('applies zoom and rotate to a page image', () => {
+    const manifest = createDefaultManifest('letter');
+    manifest.pages.p1.mediaId = 'photo';
+    manifest.pages.p1.zoom = 2;
+    manifest.pages.p1.rotation = 90;
+    manifest.media.photo = { width: 200, height: 100 };
+
+    const ctx = new FakeContext();
+    const sheet = sheetSizeMm('letter');
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, {
+      widthPx,
+      heightPx,
+      media: () => ({ image: {} as CanvasImageSource, width: 200, height: 100 }),
+    });
+
+    const rect = panelRectMm('letter', 2, 1);
+    const layout = layoutImage({
+      panelWidth: rect.width,
+      panelHeight: rect.height,
+      imageWidth: 200,
+      imageHeight: 100,
+      fit: 'cover',
+      panX: 0,
+      panY: 0,
+      zoom: 2,
+      rotation: 90,
+    });
+
+    expect(ctx.images).toHaveLength(1);
+    expect(ctx.images[0].rotation).toBeCloseTo(Math.PI / 2, 10);
+    expect(ctx.images[0].dw).toBeCloseTo(layout.drawWidth, 10);
+    expect(ctx.images[0].dh).toBeCloseTo(layout.drawHeight, 10);
+  });
+
+  it('omits the bar and outlines caption text when background is off', () => {
+    const manifest = createDefaultManifest('letter');
+    manifest.pages.p1.caption = 'At the lake';
+    manifest.pages.p1.captionBackground = false;
+
+    const ctx = new FakeContext();
+    const sheet = sheetSizeMm('letter');
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, { widthPx, heightPx });
+
+    expect(
+      ctx.fills.some((call) => call.style === SHEET_COLORS.bar),
+    ).toBe(false);
+    expect(ctx.outlined.map((item) => item.text)).toContain('At the lake');
+  });
+
+  it('outlines cover text when its background is off', () => {
+    const manifest = createDefaultManifest('letter');
+    manifest.cover.title = 'Summer';
+    manifest.cover.background = false;
+
+    const ctx = new FakeContext();
+    const sheet = sheetSizeMm('letter');
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, { widthPx, heightPx });
+
+    expect(
+      ctx.fills.some((call) => call.style === SHEET_COLORS.bar),
+    ).toBe(false);
+    expect(ctx.outlined.map((item) => item.text)).toContain('SUMMER');
   });
 
   it('draws cover text and page captions', () => {

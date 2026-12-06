@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
-import { createDefaultManifest } from '../src/core/schema';
+import { PAGE_IDS, createDefaultManifest } from '../src/core/schema';
 import {
   packZine,
   unpackZine,
@@ -28,6 +28,62 @@ describe('.zine file', () => {
   it('rejects a page whose photo is missing at pack time', () => {
     const manifest = manifestWithPhoto();
     expect(() => packZine(manifest, {})).toThrow(/missing its photo/i);
+  });
+
+  it('rejects a spread whose photo is missing at pack time', () => {
+    const manifest = createDefaultManifest();
+    manifest.spreads['p1-p2'] = {
+      mediaId: 'spread-photo',
+      fit: 'cover',
+      panX: 0,
+      panY: 0,
+      zoom: 1,
+      rotation: 0,
+    };
+    manifest.media['spread-photo'] = { width: 600, height: 400 };
+
+    expect(() => packZine(manifest, {})).toThrow(/spread is missing/i);
+  });
+
+  it('migrates a version 1 manifest on open', () => {
+    const pages = Object.fromEntries(
+      PAGE_IDS.map((id) => [
+        id,
+        {
+          mediaId: null,
+          fit: 'cover',
+          panX: 0,
+          panY: 0,
+          caption: '',
+        },
+      ]),
+    );
+    const zip = zipSync({
+      'manifest.json': strToU8(
+        JSON.stringify({
+          version: 1,
+          paper: 'letter',
+          cover: { title: 'Old zine', subtitle: '', author: '' },
+          pages,
+          media: {},
+        }),
+      ),
+    });
+
+    const opened = unpackZine(zip);
+
+    expect(opened.manifest.version).toBe(2);
+    expect(opened.manifest.cover).toMatchObject({
+      title: 'Old zine',
+      background: true,
+    });
+    expect(opened.manifest.pages.p1).toMatchObject({
+      zoom: 1,
+      rotation: 0,
+      captionSize: 'md',
+      captionBackground: true,
+    });
+    expect(opened.manifest.spreads['p1-p2']).toBeNull();
   });
 
   it('rejects a zip without a manifest', () => {

@@ -58,6 +58,12 @@ async function hydrate(
     }
   }
 
+  for (const spread of Object.values(parsed.spreads)) {
+    if (spread?.mediaId && !media[spread.mediaId]) {
+      spread.mediaId = null;
+    }
+  }
+
   return { manifest: parsed, media };
 }
 

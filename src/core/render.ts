@@ -3,14 +3,23 @@ import {
   IMPOSITION,
   SAFE_MARGIN_MM,
   cutLineMm,
+  panelForPage,
   panelRectMm,
   panelSizeMm,
   sheetSizeMm,
+  spreadRectMm,
 } from './geometry';
 import { layoutImage } from './image';
 import { layoutCaption, layoutCover } from './text';
+import { SPREAD_IDS, SPREAD_PAGES, spreadForPage } from './schema';
 import type { Panel } from './geometry';
-import type { Cover, PageId, ZineManifest, ZinePage } from './schema';
+import type {
+  Cover,
+  ImageState,
+  PageId,
+  ZineManifest,
+  ZinePage,
+} from './schema';
 import type { TextBlock } from './text';
 
 /** The drawing surface the renderer needs. `CanvasRenderingContext2D` satisfies it. */
@@ -40,8 +49,10 @@ export interface RenderContext {
   ): void;
   font: string;
   textBaseline: string;
+  lineJoin: string;
   measureText(text: string): { width: number };
   fillText(text: string, x: number, y: number): void;
+  strokeText(text: string, x: number, y: number): void;
   setLineDash(segments: number[]): void;
 }
 
@@ -117,24 +128,51 @@ export function renderSheet(
   ctx.fillStyle = SHEET_COLORS.paper;
   ctx.fillRect(0, 0, sheet.widthMm, sheet.heightMm);
 
+  if (!print && selected) {
+    for (const slot of IMPOSITION) {
+      if (slot.page !== selected) continue;
+      const rect = panelRectMm(manifest.paper, slot.col, slot.row);
+      ctx.fillStyle = SHEET_COLORS.selection;
+      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    }
+  }
+
+  // Interior spreads draw once across the union, before the panel loop.
+  for (const id of SPREAD_IDS) {
+    const spread = manifest.spreads[id];
+    if (!spread?.mediaId || !media) continue;
+    const item = media(spread.mediaId);
+    if (!item) continue;
+    const slot = panelForPage(SPREAD_PAGES[id][0]);
+    drawImageBlock(
+      ctx,
+      slot,
+      spreadRectMm(manifest.paper, id),
+      spread,
+      item,
+    );
+  }
+
+  for (const slot of IMPOSITION) {
+    const spreadId = spreadForPage(slot.page);
+    if (spreadId && manifest.spreads[spreadId]) continue;
+
+    const rect = panelRectMm(manifest.paper, slot.col, slot.row);
+    const page = manifest.pages[slot.page];
+    if (page.mediaId && media) {
+      const item = media(page.mediaId);
+      if (item) drawImageBlock(ctx, slot, rect, page, item);
+    }
+  }
+
   for (const slot of IMPOSITION) {
     const rect = panelRectMm(manifest.paper, slot.col, slot.row);
     const page = manifest.pages[slot.page];
 
-    if (!print && selected === slot.page) {
-      ctx.fillStyle = SHEET_COLORS.selection;
-      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
-    }
-
-    if (page.mediaId && media) {
-      const item = media(page.mediaId);
-      if (item) drawPageImage(ctx, slot, rect, page, item);
-    }
-
     if (slot.page === 'front-cover') {
       drawCoverText(ctx, slot, rect, manifest.cover);
     } else if (page.caption) {
-      drawCaptionText(ctx, slot, rect, page.caption);
+      drawCaptionText(ctx, slot, rect, page);
     }
   }
 
@@ -214,11 +252,11 @@ export function renderSheet(
   ctx.restore();
 }
 
-function drawPageImage(
+function drawImageBlock(
   ctx: RenderContext,
   slot: Panel,
   rect: { x: number; y: number; width: number; height: number },
-  page: ZinePage,
+  state: ImageState,
   media: RenderMedia,
 ): void {
   const layout = layoutImage({
@@ -226,19 +264,39 @@ function drawPageImage(
     panelHeight: rect.height,
     imageWidth: media.width,
     imageHeight: media.height,
-    fit: page.fit,
-    panX: page.panX,
-    panY: page.panY,
+    fit: state.fit,
+    panX: state.panX,
+    panY: state.panY,
+    zoom: state.zoom,
+    rotation: state.rotation,
   });
 
   withPanel(ctx, slot, rect, () => {
+    if (layout.rotation === 0) {
+      ctx.drawImage(
+        media.image,
+        layout.x,
+        layout.y,
+        layout.width,
+        layout.height,
+      );
+      return;
+    }
+
+    ctx.save();
+    ctx.translate(
+      layout.x + layout.width / 2,
+      layout.y + layout.height / 2,
+    );
+    ctx.rotate((layout.rotation * Math.PI) / 180);
     ctx.drawImage(
       media.image,
-      layout.x,
-      layout.y,
-      layout.width,
-      layout.height,
+      -layout.drawWidth / 2,
+      -layout.drawHeight / 2,
+      layout.drawWidth,
+      layout.drawHeight,
     );
+    ctx.restore();
   });
 }
 
@@ -258,8 +316,8 @@ function drawCoverText(
   if (!layout.top && !layout.author) return;
 
   withPanel(ctx, slot, rect, () => {
-    if (layout.top) drawTextBlock(ctx, layout.top);
-    if (layout.author) drawTextBlock(ctx, layout.author);
+    if (layout.top) drawTextBlock(ctx, layout.top, cover.background);
+    if (layout.author) drawTextBlock(ctx, layout.author, cover.background);
   });
 }
 
@@ -267,34 +325,56 @@ function drawCaptionText(
   ctx: RenderContext,
   slot: Panel,
   rect: { x: number; y: number; width: number; height: number },
-  caption: string,
+  page: ZinePage,
 ): void {
   const block = layoutCaption(
     ctx,
     rect.width,
     rect.height,
-    caption,
+    page.caption,
     SAFE_MARGIN_MM,
+    { align: page.captionAlign, size: page.captionSize },
   );
   if (!block) return;
 
-  withPanel(ctx, slot, rect, () => drawTextBlock(ctx, block));
+  withPanel(ctx, slot, rect, () =>
+    drawTextBlock(ctx, block, page.captionBackground),
+  );
 }
 
-function drawTextBlock(ctx: RenderContext, block: TextBlock): void {
-  ctx.fillStyle = SHEET_COLORS.bar;
-  ctx.fillRect(
-    block.bar.x,
-    block.bar.y,
-    block.bar.width,
-    block.bar.height,
-  );
+function fontSize(font: string): number {
+  const match = font.match(/([\d.]+)px/);
+  return match ? Number(match[1]) : 3;
+}
+
+function drawTextBlock(
+  ctx: RenderContext,
+  block: TextBlock,
+  background: boolean,
+): void {
+  ctx.textBaseline = 'top';
+
+  if (background) {
+    ctx.fillStyle = SHEET_COLORS.bar;
+    ctx.fillRect(
+      block.bar.x,
+      block.bar.y,
+      block.bar.width,
+      block.bar.height,
+    );
+  } else {
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = SHEET_COLORS.ink;
+  }
 
   ctx.fillStyle = SHEET_COLORS.textPaper;
-  ctx.textBaseline = 'top';
 
   for (const line of block.lines) {
     ctx.font = line.font;
+    if (!background) {
+      ctx.lineWidth = Math.max(0.18, fontSize(line.font) * 0.07);
+      ctx.strokeText(line.text, line.x, line.y);
+    }
     ctx.fillText(line.text, line.x, line.y);
   }
 }

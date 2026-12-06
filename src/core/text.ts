@@ -1,4 +1,4 @@
-import type { Cover } from './schema';
+import type { CaptionAlign, CaptionSize, Cover } from './schema';
 
 export const ZINE_FONTS = {
   display:
@@ -35,6 +35,17 @@ export interface CoverLayout {
   top?: TextBlock;
   author?: TextBlock;
 }
+
+export interface CaptionOptions {
+  align?: CaptionAlign;
+  size?: CaptionSize;
+}
+
+const CAPTION_SIZES: Record<CaptionSize, number> = {
+  sm: 2.6,
+  md: 3.2,
+  lg: 4,
+};
 
 const PADDING = 2.8;
 const AUTHOR_SIZE = 2.8;
@@ -117,16 +128,18 @@ export function layoutCaption(
   panelHeight: number,
   caption: string,
   safe: number,
+  options: CaptionOptions = {},
 ): TextBlock | undefined {
   const text = caption.trim();
   if (!text) return undefined;
 
+  const align = options.align ?? 'left';
   const width = panelWidth - safe * 2;
   const padding = 2.4;
   const inner = width - padding * 2;
   const available = panelHeight - safe * 2;
 
-  let size = 3.2;
+  let size = CAPTION_SIZES[options.size ?? 'md'];
   let font = '';
   let lines: string[] = [];
   let lineHeight = 0;
@@ -162,12 +175,22 @@ export function layoutCaption(
 
   return {
     bar,
-    lines: lines.map((line, index) => ({
-      text: line,
-      x: bar.x + padding,
-      y: bar.y + padding + index * lineHeight,
-      font,
-    })),
+    lines: lines.map((line, index) => {
+      const lineWidth = widthOf(ctx, line, font);
+      const x =
+        align === 'center'
+          ? bar.x + (bar.width - lineWidth) / 2
+          : align === 'right'
+            ? bar.x + bar.width - padding - lineWidth
+            : bar.x + padding;
+
+      return {
+        text: line,
+        x,
+        y: bar.y + padding + index * lineHeight,
+        font,
+      };
+    }),
   };
 }
 

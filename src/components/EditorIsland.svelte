@@ -13,9 +13,19 @@
     saveZine,
   } from '../browser/storage';
   import { exportZine, hydrateZine, importZine } from '../browser/zine';
-  import { PAPER_SIZES, createDefaultManifest } from '../core/schema';
+  import { clampZoom } from '../core/image';
+  import {
+    PAPER_SIZES,
+    SPREAD_PAGES,
+    createDefaultManifest,
+    spreadForPage,
+  } from '../core/schema';
   import type {
+    CaptionAlign,
+    CaptionSize,
     FitMode,
+    ImageRotation,
+    ImageState,
     PageId,
     PaperSize,
     ZineManifest,
@@ -147,6 +157,28 @@
     if (wasOpen) blurActive();
   }
 
+  function activeSpreadId(page: PageId) {
+    const id = spreadForPage(page);
+    return id && manifest.spreads[id] ? id : null;
+  }
+
+  function imageStateFor(page: PageId): ImageState {
+    const id = activeSpreadId(page);
+    return id ? manifest.spreads[id]! : manifest.pages[page];
+  }
+
+  function mediaInUse(id: string, except: ImageState): boolean {
+    const states: ImageState[] = [
+      ...Object.values(manifest.pages),
+      ...Object.values(manifest.spreads).filter(
+        (spread): spread is ImageState => spread !== null,
+      ),
+    ];
+    return states.some(
+      (state) => state !== except && state.mediaId === id,
+    );
+  }
+
   function setPaper(paper: PaperSize) {
     manifest.paper = paper;
   }
@@ -158,8 +190,59 @@
     manifest.cover[field] = value;
   }
 
+  function setCoverBackground(value: boolean) {
+    manifest.cover.background = value;
+  }
+
   function setCaption(value: string) {
     manifest.pages[selected].caption = value;
+  }
+
+  function setCaptionAlign(value: CaptionAlign) {
+    manifest.pages[selected].captionAlign = value;
+  }
+
+  function setCaptionSize(value: CaptionSize) {
+    manifest.pages[selected].captionSize = value;
+  }
+
+  function setCaptionBackground(value: boolean) {
+    manifest.pages[selected].captionBackground = value;
+  }
+
+  function toggleSpread() {
+    const id = spreadForPage(selected);
+    if (!id) return;
+
+    const current = manifest.spreads[id];
+    if (current) {
+      manifest.spreads[id] = null;
+
+      const mediaId = current.mediaId;
+      if (mediaId && !mediaInUse(mediaId, current)) {
+        media[mediaId]?.bitmap.close();
+        media = Object.fromEntries(
+          Object.entries(media).filter(([key]) => key !== mediaId),
+        ) as Record<string, ImportedMedia>;
+        delete manifest.media[mediaId];
+      }
+      return;
+    }
+
+    const [first, second] = SPREAD_PAGES[id];
+    const other = selected === first ? second : first;
+    const source = manifest.pages[selected].mediaId
+      ? manifest.pages[selected]
+      : manifest.pages[other];
+
+    manifest.spreads[id] = {
+      mediaId: source.mediaId,
+      fit: source.fit,
+      panX: source.panX,
+      panY: source.panY,
+      zoom: source.zoom,
+      rotation: source.rotation,
+    };
   }
 
   async function addPhoto(page: PageId, file: File) {
@@ -170,20 +253,22 @@
 
     try {
       const imported = await importPhoto(file);
-      const previousId = manifest.pages[page].mediaId;
+      const target = imageStateFor(page);
+      const previousId = target.mediaId;
 
-      if (previousId) {
+      target.mediaId = imported.id;
+      target.fit = 'cover';
+      target.panX = 0;
+      target.panY = 0;
+      target.zoom = 1;
+      target.rotation = 0;
+
+      const nextMedia = { ...media };
+      if (previousId && !mediaInUse(previousId, target)) {
         media[previousId]?.bitmap.close();
-        manifest.media = Object.fromEntries(
-          Object.entries(manifest.media).filter(
-            ([key]) => key !== previousId,
-          ),
-        );
+        delete nextMedia[previousId];
+        delete manifest.media[previousId];
       }
-
-      const nextMedia = Object.fromEntries(
-        Object.entries(media).filter(([key]) => key !== previousId),
-      ) as Record<string, ImportedMedia>;
       nextMedia[imported.id] = imported;
       media = nextMedia;
 
@@ -191,9 +276,6 @@
         width: imported.width,
         height: imported.height,
       };
-      manifest.pages[page].mediaId = imported.id;
-      manifest.pages[page].panX = 0;
-      manifest.pages[page].panY = 0;
       selected = page;
     } catch (error) {
       importError =
@@ -204,34 +286,55 @@
   }
 
   function removePhoto() {
-    const id = manifest.pages[selected].mediaId;
+    const target = imageStateFor(selected);
+    const id = target.mediaId;
     if (!id) return;
 
-    media[id]?.bitmap.close();
-    media = Object.fromEntries(
-      Object.entries(media).filter(([key]) => key !== id),
-    ) as Record<string, ImportedMedia>;
-    manifest.media = Object.fromEntries(
-      Object.entries(manifest.media).filter(([key]) => key !== id),
-    );
-    manifest.pages[selected].mediaId = null;
-    manifest.pages[selected].panX = 0;
-    manifest.pages[selected].panY = 0;
+    target.mediaId = null;
+    target.fit = 'cover';
+    target.panX = 0;
+    target.panY = 0;
+    target.zoom = 1;
+    target.rotation = 0;
+
+    if (!mediaInUse(id, target)) {
+      media[id]?.bitmap.close();
+      media = Object.fromEntries(
+        Object.entries(media).filter(([key]) => key !== id),
+      ) as Record<string, ImportedMedia>;
+      manifest.media = Object.fromEntries(
+        Object.entries(manifest.media).filter(([key]) => key !== id),
+      );
+    }
     importError = '';
   }
 
   function setFit(fit: FitMode) {
-    manifest.pages[selected].fit = fit;
+    imageStateFor(selected).fit = fit;
+  }
+
+  function setZoom(value: number) {
+    imageStateFor(selected).zoom = clampZoom(value);
+  }
+
+  function rotateImage() {
+    const image = imageStateFor(selected);
+    image.rotation = ((image.rotation + 90) % 360) as ImageRotation;
   }
 
   function setPan(page: PageId, panX: number, panY: number) {
-    manifest.pages[page].panX = panX;
-    manifest.pages[page].panY = panY;
+    const image = imageStateFor(page);
+    image.panX = panX;
+    image.panY = panY;
   }
 
   function resetPan() {
-    manifest.pages[selected].panX = 0;
-    manifest.pages[selected].panY = 0;
+    const image = imageStateFor(selected);
+    image.fit = 'cover';
+    image.panX = 0;
+    image.panY = 0;
+    image.zoom = 1;
+    image.rotation = 0;
   }
 
   async function downloadExport(format: 'jpg' | 'pdf') {
@@ -379,9 +482,16 @@
         onaddphoto={(file) => addPhoto(selected, file)}
         onremovephoto={removePhoto}
         onsetfit={setFit}
+        onzoom={setZoom}
+        onrotate={rotateImage}
         onresetpan={resetPan}
+        onspreadtoggle={toggleSpread}
         oncoverchange={setCover}
+        oncoverbackground={setCoverBackground}
         oncaptionchange={setCaption}
+        oncaptionalign={setCaptionAlign}
+        oncaptionsize={setCaptionSize}
+        oncaptionbackground={setCaptionBackground}
         onreset={resetZine}
       />
     </div>

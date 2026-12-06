@@ -28,6 +28,12 @@ export function packZine(
     }
   }
 
+  for (const spread of Object.values(clean.spreads)) {
+    if (spread?.mediaId && !media[spread.mediaId]) {
+      throw new Error('A spread is missing its photo.');
+    }
+  }
+
   const files: Record<string, Uint8Array> = {
     [ZINE_MANIFEST]: strToU8(JSON.stringify(clean)),
   };
@@ -108,6 +114,12 @@ export function unpackZine(bytes: Uint8Array): {
 
   for (const page of Object.values(manifest.pages)) {
     if (page.mediaId && !media[page.mediaId]) {
+      throw new Error('This .zine references a missing photo.');
+    }
+  }
+
+  for (const spread of Object.values(manifest.spreads)) {
+    if (spread?.mediaId && !media[spread.mediaId]) {
       throw new Error('This .zine references a missing photo.');
     }
   }

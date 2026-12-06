@@ -54,7 +54,7 @@ describe('cover layout', () => {
         new FakeText(),
         PANEL_W,
         PANEL_H,
-        { title: '', subtitle: '', author: '' },
+        { title: '', subtitle: '', author: '', background: true },
         SAFE,
       ),
     ).toEqual({});
@@ -65,7 +65,7 @@ describe('cover layout', () => {
       new FakeText(),
       PANEL_W,
       PANEL_H,
-      { title: 'Summer', subtitle: 'A photo zine', author: 'Riley' },
+      { title: 'Summer', subtitle: 'A photo zine', author: 'Riley', background: true },
       SAFE,
     );
 
@@ -97,6 +97,7 @@ describe('cover layout', () => {
         title: 'A very long title that keeps going and going and going',
         subtitle: 'With an equally long subtitle for good measure',
         author: 'Riley',
+        background: true,
       },
       SAFE,
     );
@@ -155,5 +156,54 @@ describe('caption layout', () => {
       PANEL_H - SAFE,
       10,
     );
+  });
+
+  it('aligns caption lines left, center, and right', () => {
+    const caption = 'At the lake';
+    const left = layoutCaption(new FakeText(), PANEL_W, PANEL_H, caption, SAFE, {
+      align: 'left',
+    })!;
+    const center = layoutCaption(
+      new FakeText(),
+      PANEL_W,
+      PANEL_H,
+      caption,
+      SAFE,
+      { align: 'center' },
+    )!;
+    const right = layoutCaption(
+      new FakeText(),
+      PANEL_W,
+      PANEL_H,
+      caption,
+      SAFE,
+      { align: 'right' },
+    )!;
+
+    expect(center.lines[0].x).toBeGreaterThan(left.lines[0].x);
+    expect(right.lines[0].x).toBeGreaterThan(center.lines[0].x);
+  });
+
+  it('applies the caption size preset', () => {
+    const caption = 'At the lake';
+    const small = layoutCaption(
+      new FakeText(),
+      PANEL_W,
+      PANEL_H,
+      caption,
+      SAFE,
+      { size: 'sm' },
+    )!;
+    const large = layoutCaption(
+      new FakeText(),
+      PANEL_W,
+      PANEL_H,
+      caption,
+      SAFE,
+      { size: 'lg' },
+    )!;
+
+    expect(large.bar.height).toBeGreaterThan(small.bar.height);
+    expect(large.bar.y + large.bar.height).toBeCloseTo(PANEL_H - SAFE, 10);
   });
 });

@@ -1,5 +1,5 @@
-import { PAGE_IDS } from './schema';
-import type { PageId, PaperSize } from './schema';
+import { PAGE_IDS, SPREAD_PAGES } from './schema';
+import type { PageId, PaperSize, SpreadId } from './schema';
 
 export interface SizeMm {
   widthMm: number;
@@ -129,6 +129,28 @@ export function panelForPage(page: PageId): Panel {
     throw new Error(`No panel for page: ${page}`);
   }
   return panel;
+}
+
+function unionRect(a: Rect, b: Rect): Rect {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(a.x + a.width, b.x + b.width) - x,
+    height: Math.max(a.y + a.height, b.y + b.height) - y,
+  };
+}
+
+/** The physical rectangle covered by an interior spread on the sheet. */
+export function spreadRectMm(paper: PaperSize, spread: SpreadId): Rect {
+  const [first, second] = SPREAD_PAGES[spread];
+  const a = panelForPage(first);
+  const b = panelForPage(second);
+  return unionRect(
+    panelRectMm(paper, a.col, a.row),
+    panelRectMm(paper, b.col, b.row),
+  );
 }
 
 export function placementAt(col: number, row: number): Panel | undefined {

@@ -3,11 +3,14 @@
   import type { ImportedMedia } from '../browser/media';
   import {
     panelAtPointMm,
+    panelForPage,
     panelRectMm,
     sheetSizeMm,
+    spreadRectMm,
   } from '../core/geometry';
   import { dragPan, layoutImage } from '../core/image';
   import { renderSheet } from '../core/render';
+  import { SPREAD_PAGES, spreadForPage } from '../core/schema';
   import type { PageId, ZineManifest } from '../core/schema';
 
   interface Props {
@@ -159,19 +162,29 @@
 
     onselect(panel.page);
 
+    const spreadId = spreadForPage(panel.page);
+    const spread = spreadId ? manifest.spreads[spreadId] : null;
     const page = manifest.pages[panel.page];
-    const item = page.mediaId ? media[page.mediaId] : undefined;
+    const state = spread ?? page;
+    const item = state.mediaId ? media[state.mediaId] : undefined;
     if (!item) return;
 
-    const rect = panelRectMm(manifest.paper, panel.col, panel.row);
+    const rect = spreadId
+      ? spreadRectMm(manifest.paper, spreadId)
+      : panelRectMm(manifest.paper, panel.col, panel.row);
+    const rotation = spreadId
+      ? panelForPage(SPREAD_PAGES[spreadId][0]).rotation
+      : panel.rotation;
     const layout = layoutImage({
       panelWidth: rect.width,
       panelHeight: rect.height,
       imageWidth: item.width,
       imageHeight: item.height,
-      fit: page.fit,
-      panX: page.panX,
-      panY: page.panY,
+      fit: state.fit,
+      panX: state.panX,
+      panY: state.panY,
+      zoom: state.zoom,
+      rotation: state.rotation,
     });
 
     if (layout.slackX === 0 && layout.slackY === 0) return;
@@ -181,11 +194,11 @@
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      panX: page.panX,
-      panY: page.panY,
+      panX: state.panX,
+      panY: state.panY,
       slackX: layout.slackX,
       slackY: layout.slackY,
-      rotation: panel.rotation,
+      rotation,
     };
     canvas?.setPointerCapture(event.pointerId);
     event.preventDefault();

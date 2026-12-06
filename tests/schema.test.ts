@@ -3,24 +3,40 @@ import {
   PAGE_IDS,
   createDefaultManifest,
   manifestSchema,
+  spreadForPage,
 } from '../src/core/schema';
 
 describe('manifest', () => {
   it('creates a versioned default manifest with all eight pages', () => {
     const manifest = createDefaultManifest();
 
-    expect(manifest.version).toBe(1);
+    expect(manifest.version).toBe(2);
     expect(manifest.paper).toBe('letter');
-    expect(manifest.cover).toEqual({ title: '', subtitle: '', author: '' });
+    expect(manifest.cover).toEqual({
+      title: '',
+      subtitle: '',
+      author: '',
+      background: true,
+    });
     expect(Object.keys(manifest.pages).sort()).toEqual([...PAGE_IDS].sort());
     expect(manifest.media).toEqual({});
+    expect(manifest.spreads).toEqual({
+      'p1-p2': null,
+      'p3-p4': null,
+      'p5-p6': null,
+    });
     for (const page of Object.values(manifest.pages)) {
       expect(page).toEqual({
         mediaId: null,
         fit: 'cover',
         panX: 0,
         panY: 0,
+        zoom: 1,
+        rotation: 0,
         caption: '',
+        captionAlign: 'left',
+        captionSize: 'md',
+        captionBackground: true,
       });
     }
   });
@@ -41,8 +57,62 @@ describe('manifest', () => {
       manifestSchema.parse({ ...createDefaultManifest(), paper: 'a3' }),
     ).toThrow();
     expect(() =>
-      manifestSchema.parse({ ...createDefaultManifest(), version: 2 }),
+      manifestSchema.parse({ ...createDefaultManifest(), version: 3 }),
     ).toThrow();
+  });
+
+  it('migrates a version 1 manifest and preserves page state', () => {
+    const migrated = manifestSchema.parse({
+      version: 1,
+      paper: 'a4',
+      cover: { title: 'Summer', subtitle: 'Zine', author: 'Riley' },
+      pages: Object.fromEntries(
+        PAGE_IDS.map((id) => [
+          id,
+          {
+            mediaId: id === 'p1' ? 'photo-1' : null,
+            fit: id === 'p1' ? 'contain' : 'cover',
+            panX: id === 'p1' ? 0.3 : 0,
+            panY: 0,
+            caption: id === 'p1' ? 'At the lake' : '',
+          },
+        ]),
+      ),
+      media: { 'photo-1': { width: 600, height: 400 } },
+    });
+
+    expect(migrated.version).toBe(2);
+    expect(migrated.paper).toBe('a4');
+    expect(migrated.cover).toEqual({
+      title: 'Summer',
+      subtitle: 'Zine',
+      author: 'Riley',
+      background: true,
+    });
+    expect(migrated.pages.p1).toMatchObject({
+      mediaId: 'photo-1',
+      fit: 'contain',
+      panX: 0.3,
+      zoom: 1,
+      rotation: 0,
+      caption: 'At the lake',
+      captionAlign: 'left',
+      captionSize: 'md',
+      captionBackground: true,
+    });
+    expect(migrated.spreads['p3-p4']).toBeNull();
+    expect(migrated.media['photo-1']).toEqual({ width: 600, height: 400 });
+  });
+
+  it('maps pages to their fixed interior spread', () => {
+    expect(spreadForPage('p1')).toBe('p1-p2');
+    expect(spreadForPage('p2')).toBe('p1-p2');
+    expect(spreadForPage('p3')).toBe('p3-p4');
+    expect(spreadForPage('p4')).toBe('p3-p4');
+    expect(spreadForPage('p5')).toBe('p5-p6');
+    expect(spreadForPage('p6')).toBe('p5-p6');
+    expect(spreadForPage('front-cover')).toBeUndefined();
+    expect(spreadForPage('back-cover')).toBeUndefined();
   });
 
   it('requires every page', () => {

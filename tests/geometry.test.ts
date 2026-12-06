@@ -14,6 +14,7 @@ import {
   panelSizeMm,
   sheetPixels,
   sheetSizeMm,
+  spreadRectMm,
 } from '../src/core/geometry';
 
 const PAPERS = ['letter', 'a4'] as const;
@@ -60,6 +61,29 @@ describe('paper geometry', () => {
     expect(() => panelRectMm('letter', COLUMNS, 0)).toThrow();
     expect(() => panelRectMm('letter', 0, ROWS)).toThrow();
     expect(() => panelRectMm('letter', -1, 0)).toThrow();
+  });
+
+  it('covers two adjacent panels for each interior spread', () => {
+    const panel = panelSizeMm('letter');
+
+    expect(spreadRectMm('letter', 'p1-p2')).toEqual({
+      x: panel.widthMm * 2,
+      y: panel.heightMm,
+      width: panel.widthMm * 2,
+      height: panel.heightMm,
+    });
+    expect(spreadRectMm('letter', 'p3-p4')).toEqual({
+      x: panel.widthMm * 2,
+      y: 0,
+      width: panel.widthMm * 2,
+      height: panel.heightMm,
+    });
+    expect(spreadRectMm('letter', 'p5-p6')).toEqual({
+      x: 0,
+      y: 0,
+      width: panel.widthMm * 2,
+      height: panel.heightMm,
+    });
   });
 
   it('converts millimetres at the print DPI', () => {

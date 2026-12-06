@@ -262,8 +262,10 @@ test('edits cover text and a caption', async ({ page }) => {
     .getByRole('button', { name: /Page 1/ })
     .click();
 
-  await page.getByLabel('Caption').fill('At the lake, late afternoon.');
-  await expect(page.getByLabel('Caption')).toHaveValue(
+  await page
+    .getByLabel('Caption', { exact: true })
+    .fill('At the lake, late afternoon.');
+  await expect(page.getByLabel('Caption', { exact: true })).toHaveValue(
     'At the lake, late afternoon.',
   );
 });
@@ -409,14 +411,16 @@ test.describe('narrow screen', () => {
     await expect(inspector).toBeVisible();
     await expect(inspector).toContainText('Page 2');
 
-    const inspectorBox = await inspector.boundingBox();
-    expect(inspectorBox).not.toBeNull();
-    expect(inspectorBox!.y).toBeGreaterThanOrEqual(0);
-    expect(inspectorBox!.y + inspectorBox!.height).toBeLessThanOrEqual(845);
+    const paneBox = await page.locator('#page-pane').boundingBox();
+    expect(paneBox).not.toBeNull();
+    expect(paneBox!.y).toBeGreaterThanOrEqual(0);
+    expect(paneBox!.y + paneBox!.height).toBeLessThanOrEqual(845);
 
     // Focus an input inside the drawer, then close it. The sheet must stay
     // centred; focus must not scroll the clipped grid.
-    await page.getByLabel('Caption').fill('A caption that holds focus.');
+    await page
+      .getByLabel('Caption', { exact: true })
+      .fill('A caption that holds focus.');
     await page.keyboard.press('Escape');
     await expect(inspector).toBeHidden();
 

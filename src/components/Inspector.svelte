@@ -1,7 +1,19 @@
 <script lang="ts">
   import type { ImportedMedia } from '../browser/media';
   import { panelForPage, panelRectMm } from '../core/geometry';
-  import type { FitMode, PageId, ZineManifest } from '../core/schema';
+  import {
+    CAPTION_ALIGNS,
+    CAPTION_SIZES,
+    SPREAD_PAGES,
+    spreadForPage,
+  } from '../core/schema';
+  import type {
+    CaptionAlign,
+    CaptionSize,
+    FitMode,
+    PageId,
+    ZineManifest,
+  } from '../core/schema';
 
   interface Props {
     manifest: ZineManifest;
@@ -12,12 +24,19 @@
     onaddphoto: (file: File) => void;
     onremovephoto: () => void;
     onsetfit: (fit: FitMode) => void;
+    onzoom: (zoom: number) => void;
+    onrotate: () => void;
     onresetpan: () => void;
+    onspreadtoggle: () => void;
     oncoverchange: (
       field: 'title' | 'subtitle' | 'author',
       value: string,
     ) => void;
+    oncoverbackground: (value: boolean) => void;
     oncaptionchange: (value: string) => void;
+    oncaptionalign: (value: CaptionAlign) => void;
+    oncaptionsize: (value: CaptionSize) => void;
+    oncaptionbackground: (value: boolean) => void;
     onreset: () => void;
   }
 
@@ -30,9 +49,16 @@
     onaddphoto,
     onremovephoto,
     onsetfit,
+    onzoom,
+    onrotate,
     onresetpan,
+    onspreadtoggle,
     oncoverchange,
+    oncoverbackground,
     oncaptionchange,
+    oncaptionalign,
+    oncaptionsize,
+    oncaptionbackground,
     onreset,
   }: Props = $props();
 
@@ -53,8 +79,12 @@
   const panel = $derived(panelForPage(selected));
   const rect = $derived(panelRectMm(manifest.paper, panel.col, panel.row));
   const page = $derived(manifest.pages[selected]);
+  const spreadId = $derived(spreadForPage(selected));
+  const spread = $derived(spreadId ? manifest.spreads[spreadId] : null);
+  const image = $derived(spread ?? page);
+  const pair = $derived(spreadId ? SPREAD_PAGES[spreadId] : undefined);
   const mediaRef = $derived(
-    page.mediaId ? manifest.media[page.mediaId] : undefined,
+    image.mediaId ? manifest.media[image.mediaId] : undefined,
   );
 
   function handleFile(event: Event) {
@@ -83,6 +113,12 @@
 
 <aside class="inspector" aria-label="Selected page">
   <h2>{labels[selected]}</h2>
+  {#if pair}
+    <p class="spread-line">
+      {spread ? 'Spread with ' : 'Can span '}
+      {labels[pair[0] === selected ? pair[1] : pair[0]]}
+    </p>
+  {/if}
 
   <dl>
     <div>
@@ -99,7 +135,15 @@
     </div>
     <div>
       <dt>Pan</dt>
-      <dd>{page.panX.toFixed(2)}, {page.panY.toFixed(2)}</dd>
+      <dd>{image.panX.toFixed(2)}, {image.panY.toFixed(2)}</dd>
+    </div>
+    <div>
+      <dt>Zoom</dt>
+      <dd>{image.zoom.toFixed(2)}×</dd>
+    </div>
+    <div>
+      <dt>Image</dt>
+      <dd>{image.rotation}°</dd>
     </div>
   </dl>
 
@@ -133,6 +177,18 @@
           oninput={(event) => coverChange('author', event)}
         />
       </label>
+
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={manifest.cover.background}
+          onchange={(event) =>
+            oncoverbackground(
+              (event.currentTarget as HTMLInputElement).checked,
+            )}
+        />
+        <span>Text background</span>
+      </label>
     </section>
   {:else}
     <section class="copy">
@@ -143,11 +199,65 @@
         value={page.caption}
         oninput={captionChange}
       ></textarea>
+
+      <div class="option">
+        <span class="option-label">Align</span>
+        <div class="segmented" role="group" aria-label="Caption alignment">
+          {#each CAPTION_ALIGNS as align}
+            <button
+              type="button"
+              class:active={page.captionAlign === align}
+              aria-pressed={page.captionAlign === align}
+              onclick={() => oncaptionalign(align)}
+            >
+              {align === 'left' ? 'Left' : align === 'center' ? 'Center' : 'Right'}
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <div class="option">
+        <span class="option-label">Size</span>
+        <div class="segmented" role="group" aria-label="Caption size">
+          {#each CAPTION_SIZES as size}
+            <button
+              type="button"
+              class:active={page.captionSize === size}
+              aria-pressed={page.captionSize === size}
+              onclick={() => oncaptionsize(size)}
+            >
+              {size === 'sm' ? 'Small' : size === 'md' ? 'Medium' : 'Large'}
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={page.captionBackground}
+          onchange={(event) =>
+            oncaptionbackground(
+              (event.currentTarget as HTMLInputElement).checked,
+            )}
+        />
+        <span>Text background</span>
+      </label>
     </section>
   {/if}
 
   <section class="photo">
     <h3>Photo</h3>
+
+    {#if pair}
+      <button
+        type="button"
+        class="button spread-toggle"
+        onclick={onspreadtoggle}
+      >
+        {spread ? 'Split spread' : 'Span both pages'}
+      </button>
+    {/if}
 
     {#if mediaRef}
       <p class="meta">{mediaRef.width} × {mediaRef.height} px</p>
@@ -155,26 +265,46 @@
       <div class="segmented" role="group" aria-label="Photo fit">
         <button
           type="button"
-          class:active={page.fit === 'cover'}
-          aria-pressed={page.fit === 'cover'}
+          class:active={image.fit === 'cover'}
+          aria-pressed={image.fit === 'cover'}
           onclick={() => onsetfit('cover')}
         >
           Cover
         </button>
         <button
           type="button"
-          class:active={page.fit === 'contain'}
-          aria-pressed={page.fit === 'contain'}
+          class:active={image.fit === 'contain'}
+          aria-pressed={image.fit === 'contain'}
           onclick={() => onsetfit('contain')}
         >
           Contain
         </button>
       </div>
 
+      <label class="zoom">
+        <span>Zoom {image.zoom.toFixed(2)}×</span>
+        <input
+          type="range"
+          aria-label="Zoom"
+          min="1"
+          max="3"
+          step="0.05"
+          value={image.zoom}
+          oninput={(event) =>
+            onzoom(Number((event.currentTarget as HTMLInputElement).value))}
+        />
+      </label>
+
       <div class="actions">
-        <button type="button" class="button" onclick={onresetpan}>
-          Reset pan
+        <button type="button" class="button" onclick={onrotate}>
+          Rotate 90°
         </button>
+        <button type="button" class="button" onclick={onresetpan}>
+          Reset
+        </button>
+      </div>
+
+      <div class="actions">
         <button type="button" class="button" onclick={onremovephoto}>
           Remove
         </button>
@@ -209,7 +339,11 @@
   </section>
 
   {#if mediaRef}
-    <p class="hint">Drag the photo on the sheet to pan. Pan stays clamped.</p>
+    <p class="hint">
+      {spread
+        ? 'Drag either page to pan the shared photo.'
+        : 'Drag the photo on the sheet to pan. Pan stays clamped.'}
+    </p>
   {/if}
 
   <section class="reset">
@@ -255,6 +389,12 @@
     margin: 0 0 0.75rem;
     font-size: 1rem;
     line-height: 1.3;
+  }
+
+  .spread-line {
+    margin: -0.4rem 0 0.6rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
   }
 
   dl {
@@ -325,6 +465,28 @@
     outline-offset: 2px;
   }
 
+  .check {
+    display: flex !important;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .check input {
+    width: 1.1rem;
+    min-height: 1.1rem;
+    margin: 0;
+  }
+
+  .option {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .option-label {
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
   .photo {
     margin-top: 0.9rem;
     padding-top: 0.7rem;
@@ -342,6 +504,11 @@
     color: var(--muted);
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  .spread-toggle {
+    width: 100%;
+    margin-bottom: 0.5rem;
   }
 
   .segmented {
@@ -378,6 +545,22 @@
     z-index: 1;
     outline: 2px solid var(--focus);
     outline-offset: 2px;
+  }
+
+  .zoom {
+    display: grid;
+    gap: 0.3rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .zoom span {
+    color: var(--muted);
+  }
+
+  .zoom input {
+    width: 100%;
+    accent-color: var(--ink);
   }
 
   .actions {
