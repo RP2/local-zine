@@ -37,6 +37,18 @@ test('the proof print button calls window.print from an external script', async 
   });
 
   await page.goto('/proof/');
+  await expect(
+    page.getByRole('link', { name: 'Back to editor' }),
+  ).toHaveAttribute('href', '/');
+
+  const sheet = await page.locator('.sheet').boundingBox();
+  const viewport = page.viewportSize();
+  expect(sheet).not.toBeNull();
+  expect(viewport).not.toBeNull();
+  expect(
+    Math.abs(sheet!.x + sheet!.width / 2 - viewport!.width / 2),
+  ).toBeLessThan(2);
+
   await page.getByRole('button', { name: 'Print sheet' }).click();
 
   await expect
@@ -141,4 +153,11 @@ test('built output has no inline scripts and ships deploy files', () => {
   expect(redirects).toContain('/fold /proof/ 301');
 
   expect(readFileSync('dist/404.html', 'utf8')).toContain('Page not found');
+
+  expect(readFileSync('dist/index.html', 'utf8')).toContain(
+    '<link rel="canonical" href="https://zine.rileyperalta.com/">',
+  );
+  expect(readFileSync('dist/proof/index.html', 'utf8')).toContain(
+    '<link rel="canonical" href="https://zine.rileyperalta.com/proof/">',
+  );
 });

@@ -36,6 +36,7 @@ const panels = [...IMPOSITION].sort(
       flex: 1;
       display: grid;
       align-content: center;
+      justify-items: center;
       gap: 1rem;
       padding: clamp(1rem, 4vw, 2.5rem);
     }
@@ -46,6 +47,7 @@ const panels = [...IMPOSITION].sort(
       gap: 0.75rem 1.5rem;
       align-items: center;
       justify-content: space-between;
+      width: min(100%, 70rem);
       max-width: 70rem;
     }
 
@@ -67,6 +69,10 @@ const panels = [...IMPOSITION].sort(
     }
 
     .proof-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
       margin-left: auto;
     }
 
@@ -156,6 +162,7 @@ const panels = [...IMPOSITION].sort(
       flex-wrap: wrap;
       gap: 0.35rem 1rem;
       align-items: center;
+      width: min(100%, 70rem);
       max-width: 70rem;
       margin: 0;
       color: var(--muted);
@@ -230,6 +237,7 @@ const panels = [...IMPOSITION].sort(
         </p>
       </div>
       <div class="proof-actions">
+        <a class="button" href="/">Back to editor</a>
         <button class="button" id="print-sheet" type="button">
           Print sheet
         </button>

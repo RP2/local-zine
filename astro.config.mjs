@@ -44,6 +44,7 @@ function pwaServiceWorker() {
 export default defineConfig({
   site,
   output: 'static',
+  trailingSlash: 'always',
   integrations: [
     svelte(),
     sitemap({
