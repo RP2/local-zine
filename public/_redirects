@@ -1,0 +1,4 @@
+# Common aliases. Cloudflare Pages applies these before static assets.
+/sitemap.xml /sitemap-index.xml 301
+/fold /proof/ 301
+/fold/ /proof/ 301

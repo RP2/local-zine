@@ -47,7 +47,8 @@ export default defineConfig({
   integrations: [
     svelte(),
     sitemap({
-      filter: (page) => !page.includes('/proof'),
+      filter: (page) =>
+        !page.includes('/proof') && !page.includes('/404'),
     }),
     pwaServiceWorker(),
   ],

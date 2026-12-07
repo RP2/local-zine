@@ -452,7 +452,7 @@
     />
 
     <nav aria-label="Project">
-      <a href="/proof">Fold guide</a>
+      <a href="/proof/">Fold guide</a>
     </nav>
   </header>
 

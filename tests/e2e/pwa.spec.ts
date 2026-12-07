@@ -135,4 +135,10 @@ test('built output has no inline scripts and ships deploy files', () => {
   expect(robots).toContain(
     'Sitemap: https://zine.rileyperalta.com/sitemap-index.xml',
   );
+
+  const redirects = readFileSync('dist/_redirects', 'utf8');
+  expect(redirects).toContain('/sitemap.xml /sitemap-index.xml 301');
+  expect(redirects).toContain('/fold /proof/ 301');
+
+  expect(readFileSync('dist/404.html', 'utf8')).toContain('Page not found');
 });
