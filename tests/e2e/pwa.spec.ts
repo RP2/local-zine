@@ -176,6 +176,22 @@ test('works offline after the service worker is ready', async ({
   }
 });
 
+test('service worker serves sitemap and robots as files', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+
+  const sitemap = await page.goto('/sitemap-index.xml');
+  expect(sitemap?.status()).toBe(200);
+  expect(await page.content()).toContain('<sitemapindex');
+
+  const robots = await page.goto('/robots.txt');
+  expect(robots?.status()).toBe(200);
+  expect(await page.content()).toContain('User-agent: FacebookBot');
+});
+
 test('boots under the shipped CSP', async ({ page }) => {
   const violations: string[] = [];
   page.on('console', (message) => {

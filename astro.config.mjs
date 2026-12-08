@@ -22,9 +22,14 @@ function pwaServiceWorker() {
         const result = await workboxBuild.generateSW({
           swDest: join(outDir, 'sw.js'),
           globDirectory: outDir,
-          globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+          globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,xml,txt}'],
           globIgnores: ['sw.js'],
           navigateFallback: 'index.html',
+          navigateFallbackDenylist: [
+            /^\/sitemap/,
+            /^\/robots\.txt$/,
+            /^\/llms\.txt$/,
+          ],
           skipWaiting: true,
           clientsClaim: true,
           cleanupOutdatedCaches: true,
@@ -83,7 +88,12 @@ export default defineConfig({
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+          globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,xml,txt}'],
+          navigateFallbackDenylist: [
+            /^\/sitemap/,
+            /^\/robots\.txt$/,
+            /^\/llms\.txt$/,
+          ],
         },
       }),
     ],
