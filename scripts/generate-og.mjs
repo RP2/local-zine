@@ -79,13 +79,8 @@ const html = `<!doctype html>
       .panel {
         display: grid;
         place-items: center;
-        border-right: 2px solid #1a1a1a;
-        border-bottom: 2px solid #1a1a1a;
         font: 700 22px/1 ui-monospace, "Courier New", monospace;
       }
-      .panel:nth-child(2n) { border-right: 0; }
-      .panel:nth-child(-n + 4) { border-bottom: 0; }
-      .panel:nth-child(n + 5) { border-bottom: 0; }
       .panel.top span {
         display: inline-block;
         transform: rotate(180deg);
@@ -99,14 +94,28 @@ const html = `<!doctype html>
       .crease-v {
         top: 0;
         bottom: 0;
-        left: calc(50% - 1px);
         border-left: 2px dotted #1a1a1a;
+      }
+      .crease-v.left {
+        left: calc(25% - 1px);
+      }
+      .crease-v.center {
+        left: calc(50% - 1px);
+      }
+      .crease-v.right {
+        left: calc(75% - 1px);
       }
       .crease-h {
         top: calc(50% - 1px);
-        right: 0;
-        left: 0;
         border-top: 2px dotted #1a1a1a;
+      }
+      .crease-h.left {
+        left: 0;
+        width: 25%;
+      }
+      .crease-h.right {
+        right: 0;
+        width: 25%;
       }
       .cut {
         top: calc(50% - 2px);
@@ -134,8 +143,11 @@ const html = `<!doctype html>
           <div class="panel">front</div>
           <div class="panel">1</div>
           <div class="panel">2</div>
-          <div class="crease-v" aria-hidden="true"></div>
-          <div class="crease-h" aria-hidden="true"></div>
+          <div class="crease-v left" aria-hidden="true"></div>
+          <div class="crease-v center" aria-hidden="true"></div>
+          <div class="crease-v right" aria-hidden="true"></div>
+          <div class="crease-h left" aria-hidden="true"></div>
+          <div class="crease-h right" aria-hidden="true"></div>
           <div class="cut" aria-hidden="true"></div>
         </div>
       </section>
