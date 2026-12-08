@@ -211,7 +211,7 @@ describe('sheet renderer', () => {
     expect(margins).toHaveLength(8);
   });
 
-  it('draws solid column dividers but leaves the centre to the fold', () => {
+  it('draws dotted column dividers but leaves the centre to the fold', () => {
     const { ctx, sheet } = render();
 
     const verticals = ctx.lines.filter(
@@ -222,6 +222,7 @@ describe('sheet renderer', () => {
     );
 
     expect(verticals).toHaveLength(2);
+    expect(verticals.every((call) => call.dash.length > 0)).toBe(true);
 
     const xs = verticals.map((call) => call.points[0].x).sort((a, b) => a - b);
 

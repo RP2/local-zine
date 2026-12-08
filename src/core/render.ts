@@ -192,13 +192,15 @@ export function renderSheet(
       );
     }
 
-    // Sheet edge and solid column dividers. The centre lines are folds, so
-    // they stay clear here and get the dotted treatment below.
+    // Sheet edge and column dividers. The centre line is a fold, so it gets
+    // the dotted treatment below with the other creases.
     ctx.setLineDash([]);
     ctx.strokeStyle = SHEET_COLORS.ink;
     ctx.lineWidth = hairline;
     ctx.strokeRect(0, 0, sheet.widthMm, sheet.heightMm);
 
+    ctx.setLineDash([1.6, 1.6]);
+    ctx.lineWidth = hairline * 1.1;
     for (let col = 1; col < COLUMNS; col += 1) {
       const x = col * panel.widthMm;
       if (Math.abs(x - sheet.widthMm / 2) < 1e-9) continue;
