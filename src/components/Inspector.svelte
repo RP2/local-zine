@@ -94,20 +94,12 @@
     if (file) onaddphoto(file);
   }
 
-  function coverChange(
-    field: 'title' | 'subtitle' | 'author',
-    event: Event,
-  ) {
-    oncoverchange(
-      field,
-      (event.currentTarget as HTMLInputElement).value,
-    );
+  function coverChange(field: 'title' | 'subtitle' | 'author', event: Event) {
+    oncoverchange(field, (event.currentTarget as HTMLInputElement).value);
   }
 
   function captionChange(event: Event) {
-    oncaptionchange(
-      (event.currentTarget as HTMLTextAreaElement).value,
-    );
+    oncaptionchange((event.currentTarget as HTMLTextAreaElement).value);
   }
 </script>
 
@@ -197,8 +189,7 @@
         aria-label="Caption"
         rows="3"
         value={page.caption}
-        oninput={captionChange}
-      ></textarea>
+        oninput={captionChange}></textarea>
 
       <div class="option">
         <span class="option-label">Align</span>
@@ -210,7 +201,11 @@
               aria-pressed={page.captionAlign === align}
               onclick={() => oncaptionalign(align)}
             >
-              {align === 'left' ? 'Left' : align === 'center' ? 'Center' : 'Right'}
+              {align === 'left'
+                ? 'Left'
+                : align === 'center'
+                  ? 'Center'
+                  : 'Right'}
             </button>
           {/each}
         </div>
@@ -316,7 +311,7 @@
     <input
       bind:this={fileInput}
       type="file"
-      accept="image/jpeg,image/png,image/webp"
+      accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
       hidden
       onchange={handleFile}
     />
@@ -326,11 +321,7 @@
       onclick={() => fileInput?.click()}
       disabled={importing}
     >
-      {importing
-        ? 'Adding…'
-        : mediaRef
-          ? 'Replace photo'
-          : 'Add photo'}
+      {importing ? 'Adding…' : mediaRef ? 'Replace photo' : 'Add photo'}
     </button>
 
     {#if error}
@@ -611,5 +602,13 @@
     margin: 0;
     font-size: 0.8125rem;
     font-weight: 600;
+  }
+
+  .copy,
+  .photo,
+  .hint,
+  .reset {
+    margin-inline: -0.85rem;
+    padding-inline: 0.85rem;
   }
 </style>

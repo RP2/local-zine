@@ -241,9 +241,7 @@ export function layoutCover(
       ? sLines.length * sSize * 1.3 + (tLines.length ? GAP : 0)
       : 0;
     const h =
-      tLines.length || sLines.length
-        ? PADDING * 2 + tHeight + sHeight
-        : 0;
+      tLines.length || sLines.length ? PADDING * 2 + tHeight + sHeight : 0;
 
     return { font: tFont, lines: tLines, sFont, sLines, sSize, height: h };
   };
@@ -266,7 +264,10 @@ export function layoutCover(
 
   // If even the smallest title cannot share the panel with the author,
   // drop the subtitle, then truncate title lines.
-  if (topHeight + authorHeight + (topHeight && authorHeight ? GAP : 0) > available) {
+  if (
+    topHeight + authorHeight + (topHeight && authorHeight ? GAP : 0) >
+    available
+  ) {
     subtitleLines = [];
     built = build(titleSize);
     titleFont = built.font;
@@ -285,12 +286,7 @@ export function layoutCover(
       titleLines = titleLines.slice(0, maxLines);
       const last = titleLines.length - 1;
       if (last >= 0) {
-        titleLines[last] = ellipsize(
-          ctx,
-          titleLines[last],
-          inner,
-          titleFont,
-        );
+        titleLines[last] = ellipsize(ctx, titleLines[last], inner, titleFont);
       }
       topHeight = PADDING * 2 + titleLines.length * titleSize * 0.98;
     }

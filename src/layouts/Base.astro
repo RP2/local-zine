@@ -1,24 +1,69 @@
 ---
 import '../styles/app.css';
-import { SITE_NAME, SOURCE_URL } from '../site';
+import { SITE_DESCRIPTION, SITE_NAME, SOURCE_URL } from '../site';
+
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
 
 interface Props {
   title?: string;
   description?: string;
   app?: boolean;
   noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  breadcrumbs?: BreadcrumbItem[];
+  breadcrumbWidth?: string;
+  breadcrumbPadding?: string;
 }
 
 const {
   title = SITE_NAME,
-  description = 'One sheet. Eight pages. Nothing uploaded.',
+  description = SITE_DESCRIPTION,
   app = false,
   noindex = false,
+  jsonLd,
+  breadcrumbs,
+  breadcrumbWidth = '65ch',
+  breadcrumbPadding = 'clamp(1rem, 6vw, 2rem)',
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://local-zine.pages.dev');
 const canonical = new URL(Astro.url.pathname, site).href;
-const ogImage = new URL('/icons/icon-512.png', site).href;
+const siteUrl = new URL('/', site).href;
+const ogImage = new URL('/og.png', site).href;
+const pageNodes = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];
+const hasBreadcrumbs = breadcrumbs !== undefined;
+const breadcrumbItems: BreadcrumbItem[] = [
+  { label: 'Home', href: '/' },
+  ...(breadcrumbs ?? []),
+];
+const breadcrumbJsonLd = hasBreadcrumbs
+  ? {
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.label,
+        item: item.href ? new URL(item.href, site).href : canonical,
+      })),
+    }
+  : null;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: siteUrl,
+      description: SITE_DESCRIPTION,
+    },
+    ...(breadcrumbJsonLd ? [breadcrumbJsonLd] : []),
+    ...pageNodes,
+  ],
+};
+const isCurrent = (href: string) => Astro.url.pathname === href;
 ---
 
 <!doctype html>
@@ -27,37 +72,123 @@ const ogImage = new URL('/icons/icon-512.png', site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />
+    <meta
+      name="theme-color"
+      content="#ffffff"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#111111"
+      media="(prefers-color-scheme: dark)"
+    />
     <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow'}
+    />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link
+      rel="icon"
+      href="/icons/icon-192.png"
+      type="image/png"
+      sizes="192x192"
+    />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <script defer src="/registerSW.js"></script>
+    {import.meta.env.PROD && <script defer src="/registerSW.js"></script>}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/png" />
     <meta
       property="og:image:alt"
-      content="Local Zine — one sheet, eight pages, nothing uploaded"
+      content="Local Zine: one sheet, eight pages, nothing uploaded"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:width" content="1200" />
+    <meta name="twitter:image:height" content="630" />
+    <meta name="twitter:image:type" content="image/png" />
+    <meta
+      name="twitter:image:alt"
+      content="Local Zine: one sheet, eight pages, nothing uploaded"
+    />
 
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(structuredData)}
+    ></script>
     <title>{title}</title>
   </head>
   <body class={app ? 'app' : undefined}>
+    {hasBreadcrumbs && (
+      <>
+        <nav class="site-nav" aria-label="Site">
+          <a class="wordmark" href="/">
+            {SITE_NAME}
+          </a>
+          <div class="site-nav-links">
+            <a
+              href="/guide/"
+              aria-current={isCurrent('/guide/') ? 'page' : undefined}
+            >
+              Guide
+            </a>
+            <a
+              href="/proof/"
+              aria-current={isCurrent('/proof/') ? 'page' : undefined}
+            >
+              Fold proof
+            </a>
+          </div>
+        </nav>
+        <nav
+          class="breadcrumbs"
+          aria-label="Breadcrumb"
+          style={`--breadcrumb-width: ${breadcrumbWidth}; --breadcrumb-padding: ${breadcrumbPadding};`}
+        >
+          <ol>
+            <li>
+              <a href="/">Home</a>
+            </li>
+            {(breadcrumbs ?? []).map((item, index) => {
+              const last = index === (breadcrumbs?.length ?? 0) - 1;
+              return (
+                <li>
+                  {last ? (
+                    <span aria-current="page">{item.label}</span>
+                  ) : item.href ? (
+                    <a href={item.href}>{item.label}</a>
+                  ) : (
+                    <span>{item.label}</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+      </>
+    )}
     <slot />
     <footer class="site-footer">
       <span>{SITE_NAME} · AGPL-3.0-or-later</span>
-      <a href={SOURCE_URL} rel="noopener">Source</a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/guide/">Guide</a>
+        <a href="/proof/">Fold proof</a>
+        <a href={SOURCE_URL} rel="noopener">
+          Source
+        </a>
+      </nav>
     </footer>
   </body>
 </html>

@@ -1,10 +1,7 @@
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { PAGE_IDS, createDefaultManifest } from '../src/core/schema';
-import {
-  packZine,
-  unpackZine,
-} from '../src/core/zine-file';
+import { packZine, unpackZine } from '../src/core/zine-file';
 
 const JPEG = Uint8Array.from([0xff, 0xd8, 0xff, 0x00]);
 

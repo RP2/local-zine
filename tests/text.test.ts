@@ -65,7 +65,12 @@ describe('cover layout', () => {
       new FakeText(),
       PANEL_W,
       PANEL_H,
-      { title: 'Summer', subtitle: 'A photo zine', author: 'Riley', background: true },
+      {
+        title: 'Summer',
+        subtitle: 'A photo zine',
+        author: 'Riley',
+        background: true,
+      },
       SAFE,
     );
 
@@ -108,9 +113,9 @@ describe('cover layout', () => {
     );
 
     if (layout.author) {
-      expect(
-        layout.top!.bar.y + layout.top!.bar.height,
-      ).toBeLessThanOrEqual(layout.author.bar.y);
+      expect(layout.top!.bar.y + layout.top!.bar.height).toBeLessThanOrEqual(
+        layout.author.bar.y,
+      );
     }
   });
 });
@@ -134,10 +139,7 @@ describe('caption layout', () => {
     expect(block).toBeDefined();
     expect(block!.bar.x).toBe(SAFE);
     expect(block!.bar.width).toBeCloseTo(PANEL_W - SAFE * 2, 10);
-    expect(block!.bar.y + block!.bar.height).toBeCloseTo(
-      PANEL_H - SAFE,
-      10,
-    );
+    expect(block!.bar.y + block!.bar.height).toBeCloseTo(PANEL_H - SAFE, 10);
     expect(block!.lines.length).toBeGreaterThan(0);
   });
 
@@ -152,17 +154,21 @@ describe('caption layout', () => {
 
     expect(block).toBeDefined();
     expect(block!.bar.y).toBeGreaterThanOrEqual(SAFE);
-    expect(block!.bar.y + block!.bar.height).toBeCloseTo(
-      PANEL_H - SAFE,
-      10,
-    );
+    expect(block!.bar.y + block!.bar.height).toBeCloseTo(PANEL_H - SAFE, 10);
   });
 
   it('aligns caption lines left, center, and right', () => {
     const caption = 'At the lake';
-    const left = layoutCaption(new FakeText(), PANEL_W, PANEL_H, caption, SAFE, {
-      align: 'left',
-    })!;
+    const left = layoutCaption(
+      new FakeText(),
+      PANEL_W,
+      PANEL_H,
+      caption,
+      SAFE,
+      {
+        align: 'left',
+      },
+    )!;
     const center = layoutCaption(
       new FakeText(),
       PANEL_W,

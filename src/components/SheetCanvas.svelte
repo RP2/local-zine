@@ -22,14 +22,8 @@
     onimport: (page: PageId, file: File) => void;
   }
 
-  let {
-    manifest,
-    selected,
-    media,
-    onselect,
-    onpan,
-    onimport,
-  }: Props = $props();
+  let { manifest, selected, media, onselect, onpan, onimport }: Props =
+    $props();
 
   interface DragState {
     page: PageId;

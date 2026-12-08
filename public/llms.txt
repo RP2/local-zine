@@ -1,0 +1,14 @@
+# Local Zine
+
+Local Zine is a local-first, privacy-first one-sheet photo zine maker.
+
+Place photos on the eight panels of one US Letter or A4 sheet. Export a 300 DPI JPG or PDF, then cut and fold it into an eight-page zine. Photos never upload.
+
+Pages:
+- / editor
+- /guide/ print and fold guide
+- /proof/ numbered fold proof
+
+Source: https://github.com/RP2/local-zine
+
+Some AI training crawlers are blocked in robots.txt. Search and user-directed agents are welcome.

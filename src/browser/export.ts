@@ -70,9 +70,7 @@ export async function exportPdf(
 
   const { PDFDocument } = await import('pdf-lib');
   const pdf = await PDFDocument.create();
-  const image = await pdf.embedJpg(
-    new Uint8Array(await jpeg.arrayBuffer()),
-  );
+  const image = await pdf.embedJpg(new Uint8Array(await jpeg.arrayBuffer()));
 
   const sheet = sheetSizeMm(manifest.paper);
   const width = (sheet.widthMm * 72) / 25.4;

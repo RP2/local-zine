@@ -10,9 +10,9 @@ describe('filename', () => {
 
   it('falls back for an empty slug', () => {
     expect(slugify('***')).toBe('');
-    expect(
-      exportFilename('***', 'jpg', new Date('2026-12-04T00:00:00Z')),
-    ).toBe('local-zine-2026-12-04.jpg');
+    expect(exportFilename('***', 'jpg', new Date('2026-12-04T00:00:00Z'))).toBe(
+      'local-zine-2026-12-04.jpg',
+    );
   });
 
   it('builds a dated filename', () => {

@@ -25,6 +25,81 @@ function htmlFiles(dir: string): string[] {
   return files;
 }
 
+test('guide keeps a centered column with left-aligned prose', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/guide/');
+
+  for (const selector of ['.guide-header', '.guide-body']) {
+    const column = page.locator(selector);
+    const box = await column.boundingBox();
+    expect(box, selector).not.toBeNull();
+    expect(box!.x + box!.width / 2, selector).toBeCloseTo(640, 0);
+    expect(
+      await column.evaluate((element) => getComputedStyle(element).textAlign),
+      selector,
+    ).toMatch(/^(start|left)$/);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const selector of ['.guide-header', '.guide-body']) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box, selector).not.toBeNull();
+    expect(box!.x, selector).toBeGreaterThanOrEqual(16);
+    expect(box!.x + box!.width, selector).toBeLessThanOrEqual(374);
+  }
+});
+
+test('breadcrumbs align with guide and proof content columns', async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+
+    await page.goto('/guide/');
+    await expect(page.locator('.breadcrumbs')).toHaveCSS(
+      'border-bottom-width',
+      '0px',
+    );
+    const guideHome = page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Home' });
+    const guideColumn = page.locator('.guide-header');
+    const guideHomeBox = await guideHome.boundingBox();
+    const guideColumnBox = await guideColumn.boundingBox();
+    expect(guideHomeBox).not.toBeNull();
+    expect(guideColumnBox).not.toBeNull();
+    expect(guideHomeBox!.x).toBeCloseTo(guideColumnBox!.x, 0);
+    expect(guideHomeBox!.x + guideHomeBox!.width).toBeLessThanOrEqual(
+      guideColumnBox!.x + guideColumnBox!.width,
+    );
+
+    await page.goto('/proof/');
+    await expect(page.locator('.breadcrumbs')).toHaveCSS(
+      'border-bottom-width',
+      '0px',
+    );
+    const proofHome = page
+      .getByRole('navigation', { name: 'Breadcrumb' })
+      .getByRole('link', { name: 'Home' });
+    const proofSheet = page.locator('.sheet');
+    const proofHomeBox = await proofHome.boundingBox();
+    const proofSheetBox = await proofSheet.boundingBox();
+    expect(proofHomeBox).not.toBeNull();
+    expect(proofSheetBox).not.toBeNull();
+    expect(proofHomeBox!.x).toBeCloseTo(proofSheetBox!.x, 0);
+    for (const selector of ['.proof-header', '.guide-note']) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box, selector).not.toBeNull();
+      expect(box!.x, selector).toBeCloseTo(proofSheetBox!.x, 0);
+    }
+  }
+});
+
 test('the proof print button calls window.print from an external script', async ({
   page,
 }) => {
@@ -132,10 +207,12 @@ test('boots under the shipped CSP', async ({ page }) => {
   expect(violations).toEqual([]);
 });
 
-test('built output has no inline scripts and ships deploy files', () => {
+test('built output has no inline executable scripts and ships deploy files', () => {
   for (const file of htmlFiles('dist')) {
     const html = readFileSync(file, 'utf8');
-    expect(html, file).not.toMatch(/<script\b(?![^>]*\bsrc=)[^>]*>/i);
+    expect(html, file).not.toMatch(
+      /<script\b(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>/i,
+    );
   }
 
   expect(readFileSync('dist/_headers', 'utf8')).toBe(
@@ -143,7 +220,9 @@ test('built output has no inline scripts and ships deploy files', () => {
   );
 
   const robots = readFileSync('dist/robots.txt', 'utf8');
-  expect(robots).toContain('User-agent: *');
+  expect(robots).not.toContain('User-agent: *');
+  expect(robots).toContain('User-agent: FacebookBot\nDisallow: /');
+  expect(robots).toContain('User-agent: PerplexityBot\nAllow: /');
   expect(robots).toContain(
     'Sitemap: https://zine.rileyperalta.com/sitemap-index.xml',
   );

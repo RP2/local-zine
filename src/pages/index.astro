@@ -1,15 +1,77 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SITE_DESCRIPTION, SITE_NAME } from '../site';
+
+const homeUrl = new URL('/', Astro.site ?? 'https://zine.rileyperalta.com')
+  .href;
+
+const webApplication = {
+  '@type': 'WebApplication',
+  name: SITE_NAME,
+  url: homeUrl,
+  description: SITE_DESCRIPTION,
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any',
+  browserRequirements: 'Requires JavaScript',
+  isAccessibleForFree: true,
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
 ---
 
 <Base
   app
-  description="A local-first, privacy-first photo zine maker. One sheet, eight pages."
+  title="Local Zine: one-sheet photo zine maker"
+  description={SITE_DESCRIPTION}
+  jsonLd={webApplication}
 >
   <div id="editor-root"></div>
   <noscript>
     <p class="muted">Local Zine needs JavaScript to edit the sheet.</p>
   </noscript>
+
+  <section class="about">
+    <h2>Make an eight-page zine from one sheet</h2>
+    <p>
+      Local Zine turns one landscape sheet of US Letter or A4 into an eight-page
+      photo zine. The sheet is already arranged for one cut and a few folds, so
+      you do not need page-layout software.
+    </p>
+    <ol class="about-steps">
+      <li>
+        <strong>Add photos.</strong> Use a JPEG, PNG, or WebP for each page.
+        Safari can also read HEIC. An interior spread can share one photo across
+        two facing pages.
+      </li>
+      <li>
+        <strong>Arrange the pages.</strong> Set the paper size. Add a cover
+        title, subtitle, author, and captions. Cover fit fills a panel. Contain
+        fit shows the whole photo. Pan, zoom, or rotate as needed.
+      </li>
+      <li>
+        <strong>Export and fold.</strong> Download a 300 DPI JPG or PDF. Print
+        it single-sided at 100 percent. Cut only the horizontal slit through the
+        middle two columns, then follow the fold steps.
+      </li>
+    </ol>
+    <p>
+      Photos never upload. Local Zine reads, renders, and exports them in your
+      browser. Your work autosaves on this device. Use Save .zine to keep a
+      portable copy.
+    </p>
+    <p>
+      On a phone, Pages and Info open as drawers. The preview uses the same
+      layout as the export, so the sheet you check is the sheet you print.
+    </p>
+    <p>
+      New to one-sheet zines? Read the <a href="/guide/">guide</a> for print
+      settings, page order, and common fixes. Print the numbered{' '}
+      <a href="/proof/">fold proof</a> before you use the good paper.
+    </p>
+  </section>
 </Base>
 
 <script>
@@ -19,3 +81,37 @@ import Base from '../layouts/Base.astro';
   const target = document.getElementById('editor-root');
   if (target) mount(EditorIsland, { target });
 </script>
+
+<style>
+  .about {
+    width: min(100%, 65ch);
+    margin: 0 auto;
+    padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 6vw, 2rem);
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .about h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .about p {
+    margin: 0 0 1rem;
+  }
+
+  .about-steps {
+    margin: 1.5rem 0;
+    padding-left: 1.5rem;
+  }
+
+  .about-steps li {
+    margin-bottom: 0.75rem;
+    padding-left: 0.25rem;
+  }
+
+  .about a {
+    font-weight: 600;
+  }
+</style>

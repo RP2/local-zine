@@ -13,10 +13,10 @@
   --focus: var(--ink);
 
   --font:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
     sans-serif;
-  --mono: ui-monospace, "Roboto Mono", "SFMono-Regular", Menlo, Consolas,
-    monospace;
+  --mono:
+    ui-monospace, 'Roboto Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
   --radius: 0;
 }
 
@@ -73,15 +73,18 @@ body {
   line-height: 1.6;
 }
 
-/* The editor mounts into this node; it must not add a layout box. */
+/* The editor owns one viewport. The rest of the document flows below it. */
 #editor-root {
-  display: contents;
+  display: flex;
+  flex: 0 0 100dvh;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
 }
 
-/* Editor pages own the viewport. Panes scroll internally. */
+/* The document scrolls. Editor panes keep their own internal scrolling. */
 body.app {
-  height: 100dvh;
-  overflow: hidden;
+  min-height: 100dvh;
 }
 
 ::selection {
@@ -110,6 +113,70 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0.65rem clamp(1rem, 4vw, 2rem);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.site-nav .wordmark {
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.site-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.site-nav a[aria-current='page'] {
+  font-weight: 700;
+}
+
+.breadcrumbs {
+  width: min(
+    100%,
+    calc(
+      var(--breadcrumb-width) + var(--breadcrumb-padding) +
+        var(--breadcrumb-padding)
+    )
+  );
+  margin-inline: auto;
+  padding: 0.75rem var(--breadcrumb-padding);
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.breadcrumbs li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.breadcrumbs li + li::before {
+  content: '/';
+}
+
+.breadcrumbs [aria-current='page'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 code,
 kbd,
 samp {
@@ -122,11 +189,18 @@ samp {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
+  align-items: baseline;
   justify-content: space-between;
   padding: 1rem clamp(1rem, 4vw, 2rem);
   border-top: 1px solid var(--line-soft);
   color: var(--muted);
   font-size: 0.8125rem;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
 }
 
 .muted {
@@ -189,6 +263,8 @@ samp {
 }
 
 @media print {
+  .site-nav,
+  .breadcrumbs,
   .site-footer {
     display: none;
   }

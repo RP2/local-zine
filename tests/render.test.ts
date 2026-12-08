@@ -55,7 +55,14 @@ class FakeContext implements RenderContext {
   font = '';
   textBaseline = '';
   lineJoin = 'miter';
-  texts: Array<{ text: string; x: number; y: number; font: string }> = [];
+  texts: Array<{
+    text: string;
+    x: number;
+    y: number;
+    font: string;
+    style: string | object;
+    rotation: number;
+  }> = [];
   outlined: Array<{ text: string; x: number; y: number; font: string }> = [];
 
   private dash: number[] = [];
@@ -106,7 +113,14 @@ class FakeContext implements RenderContext {
     return { width: text.length * size * 0.55 };
   }
   fillText(text: string, x: number, y: number) {
-    this.texts.push({ text, x, y, font: this.font });
+    this.texts.push({
+      text,
+      x,
+      y,
+      font: this.font,
+      style: this.fillStyle,
+      rotation: this.rotation,
+    });
   }
   strokeText(text: string, x: number, y: number) {
     this.outlined.push({ text, x, y, font: this.font });
@@ -209,9 +223,7 @@ describe('sheet renderer', () => {
 
     expect(verticals).toHaveLength(2);
 
-    const xs = verticals
-      .map((call) => call.points[0].x)
-      .sort((a, b) => a - b);
+    const xs = verticals.map((call) => call.points[0].x).sort((a, b) => a - b);
 
     expect(xs[0]).toBeCloseTo(sheet.widthMm / 4, 10);
     expect(xs[1]).toBeCloseTo((sheet.widthMm * 3) / 4, 10);
@@ -236,8 +248,7 @@ describe('sheet renderer', () => {
     const cut = cutLineMm('letter');
 
     const underlay = ctx.lines.find(
-      (call) =>
-        call.style === SHEET_COLORS.paper && call.points.length === 2,
+      (call) => call.style === SHEET_COLORS.paper && call.points.length === 2,
     );
 
     expect(underlay).toBeDefined();
@@ -275,9 +286,7 @@ describe('sheet renderer', () => {
     const sheet = sheetSizeMm('letter');
     const ctx = new FakeContext();
     const widthPx = 800;
-    const heightPx = Math.round(
-      (widthPx * sheet.widthMm) / sheet.heightMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.widthMm) / sheet.heightMm);
 
     renderSheet(ctx, manifest, { widthPx, heightPx, rotated: true });
 
@@ -301,9 +310,7 @@ describe('sheet renderer', () => {
     const ctx = new FakeContext();
     const sheet = sheetSizeMm('letter');
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, {
       widthPx,
@@ -348,14 +355,16 @@ describe('sheet renderer', () => {
     const ctx = new FakeContext();
     const sheet = sheetSizeMm('letter');
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, {
       widthPx,
       heightPx,
-      media: () => ({ image: {} as CanvasImageSource, width: 200, height: 100 }),
+      media: () => ({
+        image: {} as CanvasImageSource,
+        width: 200,
+        height: 100,
+      }),
     });
 
     expect(ctx.images).toHaveLength(1);
@@ -389,14 +398,16 @@ describe('sheet renderer', () => {
     const ctx = new FakeContext();
     const sheet = sheetSizeMm('letter');
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, {
       widthPx,
       heightPx,
-      media: () => ({ image: {} as CanvasImageSource, width: 200, height: 100 }),
+      media: () => ({
+        image: {} as CanvasImageSource,
+        width: 200,
+        height: 100,
+      }),
     });
 
     const rect = panelRectMm('letter', 2, 1);
@@ -426,15 +437,13 @@ describe('sheet renderer', () => {
     const ctx = new FakeContext();
     const sheet = sheetSizeMm('letter');
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, { widthPx, heightPx });
 
-    expect(
-      ctx.fills.some((call) => call.style === SHEET_COLORS.bar),
-    ).toBe(false);
+    expect(ctx.fills.some((call) => call.style === SHEET_COLORS.bar)).toBe(
+      false,
+    );
     expect(ctx.outlined.map((item) => item.text)).toContain('At the lake');
   });
 
@@ -446,15 +455,13 @@ describe('sheet renderer', () => {
     const ctx = new FakeContext();
     const sheet = sheetSizeMm('letter');
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, { widthPx, heightPx });
 
-    expect(
-      ctx.fills.some((call) => call.style === SHEET_COLORS.bar),
-    ).toBe(false);
+    expect(ctx.fills.some((call) => call.style === SHEET_COLORS.bar)).toBe(
+      false,
+    );
     expect(ctx.outlined.map((item) => item.text)).toContain('SUMMER');
   });
 
@@ -468,9 +475,7 @@ describe('sheet renderer', () => {
     const ctx = new FakeContext();
     const sheet = sheetSizeMm('letter');
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, { widthPx, heightPx });
 
@@ -491,19 +496,13 @@ describe('sheet renderer', () => {
     );
     expect(selection).toHaveLength(0);
 
-    const folds = ctx.lines.filter(
-      (call) => call.style === SHEET_COLORS.fold,
-    );
+    const folds = ctx.lines.filter((call) => call.style === SHEET_COLORS.fold);
     expect(folds).toHaveLength(4);
 
-    const cut = ctx.lines.filter(
-      (call) => call.style === SHEET_COLORS.cut,
-    );
+    const cut = ctx.lines.filter((call) => call.style === SHEET_COLORS.cut);
     expect(cut).toHaveLength(1);
 
-    const ink = ctx.lines.filter(
-      (call) => call.style === SHEET_COLORS.ink,
-    );
+    const ink = ctx.lines.filter((call) => call.style === SHEET_COLORS.ink);
     expect(ink).toHaveLength(0);
   });
 
@@ -521,5 +520,39 @@ describe('sheet renderer', () => {
       width: rect.width,
       height: rect.height,
     });
+  });
+
+  it('draws faint placeholders with panel rotation in the editor', () => {
+    const { ctx } = render();
+    const texts = ctx.texts.filter(
+      (call) => call.style === SHEET_COLORS.placeholder,
+    );
+
+    expect(texts.map((call) => call.text)).toEqual(
+      expect.arrayContaining([
+        'FRONT COVER',
+        'BACK COVER',
+        '1',
+        'PAGE 1',
+        '6',
+        'PAGE 6',
+      ]),
+    );
+    expect(texts.find((call) => call.text === '6')?.rotation).toBeCloseTo(
+      Math.PI,
+      10,
+    );
+    expect(texts.find((call) => call.text === '1')?.rotation).toBeCloseTo(
+      0,
+      10,
+    );
+  });
+
+  it('does not draw placeholders in print mode', () => {
+    const { ctx } = render(null, 'print');
+
+    expect(
+      ctx.texts.filter((call) => call.style === SHEET_COLORS.placeholder),
+    ).toHaveLength(0);
   });
 });

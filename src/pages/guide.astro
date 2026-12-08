@@ -1,0 +1,407 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="How to make a one-sheet photo zine | Local Zine"
+  description="Print, cut, and fold a one-sheet photo zine. Settings for 100 percent scale, US Letter and A4, page order, photo setup, and common fixes."
+  breadcrumbs={[{ label: 'Guide', href: '/guide/' }]}
+>
+  <main class="guide">
+    <header class="guide-header">
+      <p class="eyebrow">Print and fold guide</p>
+      <h1>How to make a one-sheet photo zine</h1>
+      <p class="lede">
+        One sheet becomes eight pages with one cut and a few folds. This guide
+        covers the print settings, page order, photo setup, and the mistakes
+        that waste paper.
+      </p>
+      <div class="guide-actions">
+        <a class="button" href="/">
+          Open the editor
+        </a>
+        <a class="button" href="/proof/">
+          Print the fold proof
+        </a>
+      </div>
+    </header>
+
+    <article class="guide-body">
+      <section>
+        <h2>What you need</h2>
+        <p>
+          Start with Local Zine, a browser, and a printer. You need one
+          landscape sheet of US Letter or A4 paper. Matte paper works well. Use
+          28 to 32 lb paper, or 100 to 120 gsm, if your printer supports it.
+        </p>
+        <p>
+          You also need scissors and a flat surface. A bone folder can help make
+          crisp creases, but it is optional. Print a draft on cheap paper before
+          the good paper.
+        </p>
+        <p>
+          Have up to eight photos ready. JPEG, PNG, and WebP work everywhere.
+          Safari 17 and later can also read HEIC. Each page takes one photo, and
+          an interior spread can share one photo across two facing pages. Keep
+          your originals. Local Zine keeps its own copies in browser storage,
+          and the exported sheet is the print master.
+        </p>
+      </section>
+
+      <section>
+        <h2>Print settings</h2>
+        <p>
+          Export the sheet from Local Zine as a 300 DPI JPG or PDF. Open it in
+          your image viewer or PDF reader and check the print dialog.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Setting</th>
+                <th scope="col">Choose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Paper</th>
+                <td>US Letter or A4, matching the editor</td>
+              </tr>
+              <tr>
+                <th scope="row">Orientation</th>
+                <td>Landscape</td>
+              </tr>
+              <tr>
+                <th scope="row">Sides</th>
+                <td>Single-sided</td>
+              </tr>
+              <tr>
+                <th scope="row">Scale</th>
+                <td>100 percent or Actual size</td>
+              </tr>
+              <tr>
+                <th scope="row">Fit to page</th>
+                <td>Off</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Do not use fit to page, shrink to margins, or booklet mode. They
+          change the sheet size and can move the center cut. Disable duplex
+          printing. The sheet prints on one side only. If your printer cannot
+          print to the paper edge, keep all text inside the safe margin and
+          check the draft for clipping.
+        </p>
+        <p>
+          At 300 DPI, US Letter exports at 3300 by 2550 pixels. A4 exports at
+          3508 by 2480 pixels. The PDF uses the exact paper size in millimeters.
+          Keep the file in sRGB. If a print shop asks, request 300 DPI, sRGB,
+          exact page size, and single-sided printing.
+        </p>
+      </section>
+
+      <section>
+        <h2>Fold steps</h2>
+        <p>
+          Lay the printed sheet flat with the front cover panel facing you. The
+          top row will look upside down. That is correct. Follow these steps in
+          order.
+        </p>
+        <ol class="fold-steps">
+          <li>
+            Print single-sided at 100 percent, landscape. Do not use fit to
+            page.
+          </li>
+          <li>
+            Fold the sheet in half along the horizontal center line and crease
+            it.
+          </li>
+          <li>
+            Fold in half along the vertical center line and crease it. Unfold
+            the vertical fold.
+          </li>
+          <li>
+            Cut along the horizontal center line through the two middle columns
+            only: half the sheet width, centered on the vertical crease. Do not
+            cut the outer columns.
+          </li>
+          <li>
+            Unfold the horizontal fold, refold it, and push the two short ends
+            toward each other so the slit opens into a diamond. Flatten.
+          </li>
+          <li>
+            The front cover is on top. Read front cover, pages 1 through 6, back
+            cover.
+          </li>
+        </ol>
+        <p>
+          The cut is one straight slit through the middle two columns. It is not
+          a full cut across the sheet. On US Letter the slit is 139.7 mm long.
+          On A4 it is 148.5 mm long.
+        </p>
+      </section>
+
+      <section>
+        <h2>Page order</h2>
+        <p>
+          The finished zine reads in this order: front cover, page 1, page 2,
+          page 3, page 4, page 5, page 6, back cover. The front and back covers
+          are single pages. Pages 1 and 2 face each other, then pages 3 and 4,
+          then pages 5 and 6.
+        </p>
+        <p>
+          The flat sheet uses four columns and two rows. The top row holds pages
+          6, 5, 4, and 3, each rotated 180 degrees. The bottom row holds the
+          back cover, front cover, page 1, and page 2, upright. Before folding,
+          compare the panel positions with the proof. Check the cut line as well
+          as the page labels.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Sheet position</th>
+                <th scope="col">Page</th>
+                <th scope="col">Rotation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Top, left to right</th>
+                <td>6, 5, 4, 3</td>
+                <td>180 degrees</td>
+              </tr>
+              <tr>
+                <th scope="row">Bottom, left to right</th>
+                <td>Back, front, 1, 2</td>
+                <td>Upright</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Do not rotate the whole sheet. The top row must stay upside down on
+          the flat sheet. Use the numbered <a href="/proof/">fold proof</a> to
+          check the mapping before you print a photo zine.
+        </p>
+      </section>
+
+      <section>
+        <h2>Photo setup</h2>
+        <p>
+          Local Zine exports at 300 DPI, but your source photos still need
+          enough detail. Avoid tiny screenshots or heavily compressed images. A
+          phone photo is usually fine. Check the exported sheet at 100 percent
+          before you commit to good paper. Transparent PNG images are flattened
+          onto white when imported, so check their edges in the preview.
+        </p>
+        <p>
+          Each US Letter panel is about 69.85 by 107.95 mm. Each A4 panel is
+          about 74.25 by 105 mm. Cover fit fills the panel and crops overflow.
+          Contain fit shows the whole photo and leaves paper visible. Use pan,
+          zoom, and rotate in the page settings to adjust the composition.
+        </p>
+        <p>
+          Keep text inside the 5 mm safe margin on every panel edge. Printers
+          can leave a small unprintable border. Short captions and titles are
+          easier to read after folding. Check the exported file, not only the
+          editor preview.
+        </p>
+        <p>
+          A spread image crosses the fold between two facing pages. Keep faces,
+          focal points, and text clear of that gutter. The fold can hide a
+          narrow strip or make the two halves look displaced. Check the spread
+          after a draft fold, then adjust the crop or use separate page photos.
+        </p>
+      </section>
+
+      <section>
+        <h2>Troubleshooting</h2>
+        <h3>Mirror image</h3>
+        <p>
+          A mirror image means the row order is reversed. The current mapping
+          should not produce one. Print the numbered proof and check the file
+          again before you change anything in the printer.
+        </p>
+        <h3>Upside-down top row</h3>
+        <p>
+          The top row is supposed to be upside down on the flat sheet. If a page
+          is upside down after folding, compare your sheet with the numbered
+          proof. Do not rotate the whole sheet.
+        </p>
+        <h3>Clipped text</h3>
+        <p>
+          Move text inside the 5 mm safe margin. Shorten long titles or
+          captions. Print at 100 percent or Actual size, with fit to page off.
+          Some printers still add a small margin, so leave extra room near the
+          panel edge.
+        </p>
+        <h3>Crop or zoom looks wrong</h3>
+        <p>
+          Cover fit crops the photo to fill the panel. Switch to Contain to see
+          the whole image, or use pan and zoom to choose the visible area. Reset
+          restores cover fit, centered pan, 1× zoom, and no image rotation.
+        </p>
+        <h3>The cut separates the sheet</h3>
+        <p>
+          The cut went beyond the middle two columns. Start with a draft sheet.
+          Crease both center lines first, then cut only the centered horizontal
+          slit. Leave both outer columns intact.
+        </p>
+      </section>
+
+      <section>
+        <h2>FAQ</h2>
+        <h3>Does Local Zine cost anything?</h3>
+        <p>
+          No. Local Zine is free to use. There is no account, subscription, or
+          watermark.
+        </p>
+        <h3>Are my photos uploaded?</h3>
+        <p>
+          No. Photos are read, rendered, and exported in your browser. Local
+          Zine does not upload them.
+        </p>
+        <h3>What paper should I use?</h3>
+        <p>
+          Use US Letter or A4 in landscape. Matte paper from 28 to 32 lb, or 100
+          to 120 gsm, is a good start.
+        </p>
+        <h3>Can I use phone photos?</h3>
+        <p>
+          Yes. On iPhone, Photo Library picks are converted to JPEG
+          automatically. Safari 17 and later can also read HEIC. Other browsers
+          need a JPEG or PNG. The editor accepts files up to 30 MB and
+          downscales large images for editing.
+        </p>
+        <h3>Can I use Local Zine offline?</h3>
+        <p>
+          The first visit needs a connection. After that, a supporting browser
+          can open the cached app offline.
+        </p>
+        <h3>Can I edit my zine later?</h3>
+        <p>
+          Yes. Your work autosaves in this browser. Use Save .zine in the Export
+          menu to keep a portable file, then Open .zine to restore it later or
+          on another device. Clearing browser site data removes the local
+          autosave.
+        </p>
+      </section>
+    </article>
+  </main>
+</Base>
+
+<style>
+  .guide {
+    width: min(100%, 72rem);
+    margin: 0 auto;
+    padding: clamp(2rem, 6vw, 4.5rem) clamp(1rem, 6vw, 2rem);
+  }
+
+  .guide-header {
+    max-width: 65ch;
+    margin-inline: auto;
+    padding-bottom: clamp(2rem, 5vw, 3rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .guide-header h1 {
+    margin: 0;
+    font-size: clamp(2rem, 6vw, 3.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .lede {
+    margin: 1.25rem 0 0;
+    font-size: clamp(1.0625rem, 2vw, 1.25rem);
+  }
+
+  .guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .guide-body {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    max-width: 65ch;
+    margin-inline: auto;
+    padding-top: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .guide-body h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.375rem, 3vw, 1.875rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .guide-body h3 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  .guide-body p {
+    margin: 0 0 1rem;
+  }
+
+  .guide-body ol {
+    margin: 1rem 0 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .guide-body li {
+    margin-bottom: 0.75rem;
+    padding-left: 0.25rem;
+  }
+
+  .table-wrap {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  th,
+  td {
+    padding: 0.75rem;
+    border-right: 1px solid var(--line-soft);
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  tr:last-child th,
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  th:last-child,
+  td:last-child {
+    border-right: 0;
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+  }
+</style>

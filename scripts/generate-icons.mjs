@@ -44,8 +44,20 @@ function render(size) {
 
   // Fold lines.
   const fold = 0.008;
-  rect((left + right) / 2 - fold / 2, top + border, (left + right) / 2 + fold / 2, bottom - border, INK);
-  rect(left + border, (top + bottom) / 2 - fold / 2, right - border, (top + bottom) / 2 + fold / 2, INK);
+  rect(
+    (left + right) / 2 - fold / 2,
+    top + border,
+    (left + right) / 2 + fold / 2,
+    bottom - border,
+    INK,
+  );
+  rect(
+    left + border,
+    (top + bottom) / 2 - fold / 2,
+    right - border,
+    (top + bottom) / 2 + fold / 2,
+    INK,
+  );
 
   // The one cut: half the sheet width, centered on the vertical fold.
   const cut = 0.016;

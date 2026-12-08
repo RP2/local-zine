@@ -21,9 +21,7 @@ describe('pages.dev redirect', () => {
   });
 
   it('passes the canonical host through', async () => {
-    const response = await onRequest(
-      context('https://zine.rileyperalta.com/'),
-    );
+    const response = await onRequest(context('https://zine.rileyperalta.com/'));
 
     expect(response.status).toBe(200);
     expect(await response.text()).toBe('ok');

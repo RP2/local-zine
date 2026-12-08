@@ -47,12 +47,9 @@ const imageStateSchema = z.object({
   panX: z.number().default(0),
   panY: z.number().default(0),
   zoom: z.number().min(1).max(3).default(1),
-  rotation: z.union([
-    z.literal(0),
-    z.literal(90),
-    z.literal(180),
-    z.literal(270),
-  ]).default(0),
+  rotation: z
+    .union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)])
+    .default(0),
 });
 
 export const pageSchema = imageStateSchema.extend({
@@ -165,7 +162,9 @@ export function parseManifest(input: unknown): ZineManifest {
   return manifestSchema.parse(input);
 }
 
-export function createDefaultManifest(paper: PaperSize = 'letter'): ZineManifest {
+export function createDefaultManifest(
+  paper: PaperSize = 'letter',
+): ZineManifest {
   return manifestV2Schema.parse({
     version: 2,
     paper,

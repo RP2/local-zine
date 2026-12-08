@@ -158,9 +158,7 @@ test('changes caption alignment, size, and text background', async ({
   await page.goto('/');
 
   await pages(page).nth(1).click();
-  await page
-    .getByLabel('Caption', { exact: true })
-    .fill('At the lake');
+  await page.getByLabel('Caption', { exact: true }).fill('At the lake');
 
   const center = page.getByRole('button', { name: 'Center' });
   await center.click();

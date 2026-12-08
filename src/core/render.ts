@@ -12,6 +12,8 @@ import {
 import { layoutImage } from './image';
 import { layoutCaption, layoutCover } from './text';
 import { SPREAD_IDS, SPREAD_PAGES, spreadForPage } from './schema';
+import { placeholderForPage } from './placeholders';
+import type { PagePlaceholder } from './placeholders';
 import type { Panel } from './geometry';
 import type {
   Cover,
@@ -85,6 +87,7 @@ export const SHEET_COLORS = {
   fold: '#7a756e',
   cut: '#b3261e',
   selection: '#f2efe8',
+  placeholder: 'rgba(26, 26, 26, 0.14)',
   bar: 'rgba(17, 17, 17, 0.84)',
   textPaper: '#ffffff',
 } as const;
@@ -109,9 +112,7 @@ export function renderSheet(
   const print = guides === 'print';
   const sheet = sheetSizeMm(manifest.paper);
   const panel = panelSizeMm(manifest.paper);
-  const pxPerMm = rotated
-    ? widthPx / sheet.heightMm
-    : widthPx / sheet.widthMm;
+  const pxPerMm = rotated ? widthPx / sheet.heightMm : widthPx / sheet.widthMm;
   const hairline = 1.5 / pxPerMm;
 
   ctx.save();
@@ -144,13 +145,7 @@ export function renderSheet(
     const item = media(spread.mediaId);
     if (!item) continue;
     const slot = panelForPage(SPREAD_PAGES[id][0]);
-    drawImageBlock(
-      ctx,
-      slot,
-      spreadRectMm(manifest.paper, id),
-      spread,
-      item,
-    );
+    drawImageBlock(ctx, slot, spreadRectMm(manifest.paper, id), spread, item);
   }
 
   for (const slot of IMPOSITION) {
@@ -177,6 +172,13 @@ export function renderSheet(
   }
 
   if (!print) {
+    for (const slot of IMPOSITION) {
+      const placeholder = placeholderForPage(manifest, slot.page);
+      if (!placeholder) continue;
+      const rect = panelRectMm(manifest.paper, slot.col, slot.row);
+      drawPlaceholder(ctx, slot, rect, placeholder);
+    }
+
     for (const slot of IMPOSITION) {
       const rect = panelRectMm(manifest.paper, slot.col, slot.row);
       ctx.setLineDash([1.2, 1.2]);
@@ -284,10 +286,7 @@ function drawImageBlock(
     }
 
     ctx.save();
-    ctx.translate(
-      layout.x + layout.width / 2,
-      layout.y + layout.height / 2,
-    );
+    ctx.translate(layout.x + layout.width / 2, layout.y + layout.height / 2);
     ctx.rotate((layout.rotation * Math.PI) / 180);
     ctx.drawImage(
       media.image,
@@ -342,6 +341,40 @@ function drawCaptionText(
   );
 }
 
+function drawPlaceholder(
+  ctx: RenderContext,
+  slot: Panel,
+  rect: { x: number; y: number; width: number; height: number },
+  placeholder: PagePlaceholder,
+): void {
+  withPanel(ctx, slot, rect, () => {
+    const maxSize = Math.min(rect.width, rect.height) * 0.26;
+    ctx.font = `800 ${maxSize}px system-ui, sans-serif`;
+    const measured = ctx.measureText(placeholder.title).width;
+    const size = Math.min(
+      maxSize,
+      (maxSize * rect.width * 0.8) / Math.max(measured, 1),
+    );
+
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = SHEET_COLORS.placeholder;
+    ctx.font = `800 ${size}px system-ui, sans-serif`;
+    const titleWidth = ctx.measureText(placeholder.title).width;
+    const titleY = rect.height / 2 - (placeholder.label ? size * 0.35 : 0);
+    ctx.fillText(placeholder.title, (rect.width - titleWidth) / 2, titleY);
+
+    if (!placeholder.label) return;
+    const labelSize = Math.max(2, size * 0.28);
+    ctx.font = `600 ${labelSize}px ui-monospace, monospace`;
+    const labelWidth = ctx.measureText(placeholder.label).width;
+    ctx.fillText(
+      placeholder.label,
+      (rect.width - labelWidth) / 2,
+      rect.height / 2 + size * 0.55,
+    );
+  });
+}
+
 function fontSize(font: string): number {
   const match = font.match(/([\d.]+)px/);
   return match ? Number(match[1]) : 3;
@@ -356,12 +389,7 @@ function drawTextBlock(
 
   if (background) {
     ctx.fillStyle = SHEET_COLORS.bar;
-    ctx.fillRect(
-      block.bar.x,
-      block.bar.y,
-      block.bar.width,
-      block.bar.height,
-    );
+    ctx.fillRect(block.bar.x, block.bar.y, block.bar.width, block.bar.height);
   } else {
     ctx.lineJoin = 'round';
     ctx.strokeStyle = SHEET_COLORS.ink;

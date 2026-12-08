@@ -68,9 +68,7 @@ export function unpackZine(bytes: Uint8Array): {
         if (count > MAX_ZINE_ENTRIES) return false;
         if (total > MAX_ZINE_BYTES) return false;
         if (file.name === ZINE_MANIFEST) return true;
-        return (
-          file.name.startsWith('media/') && file.name.endsWith('.jpg')
-        );
+        return file.name.startsWith('media/') && file.name.endsWith('.jpg');
       },
     });
   } catch {

@@ -3,3 +3,8 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Robots-Tag: noai, noimageai
+
+/llms.txt
+  ! X-Robots-Tag
+  Content-Type: text/plain; charset=utf-8

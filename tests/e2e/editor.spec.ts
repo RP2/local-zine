@@ -108,6 +108,52 @@ test('renders the sheet, selects pages, and makes no external requests', async (
   expect(external).toEqual([]);
 });
 
+test('keeps sidebar rules aligned without overflow', async ({ page }) => {
+  await page.goto('/');
+
+  const lastPage = page
+    .getByRole('navigation', { name: 'Pages' })
+    .getByRole('button')
+    .last();
+  await expect(lastPage).toHaveCSS('border-bottom-width', '1px');
+
+  await page
+    .locator('input[type=file][accept*="image"]')
+    .setInputFiles('tests/fixtures/photo.jpg');
+  await expect(page.locator('.hint')).toBeVisible();
+
+  const pane = page.locator('#page-pane');
+  const paneBox = await pane.boundingBox();
+  expect(paneBox).not.toBeNull();
+  const borders = await pane.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      left: Number.parseFloat(style.borderLeftWidth),
+      right: Number.parseFloat(style.borderRightWidth),
+    };
+  });
+
+  for (const selector of ['.copy', '.photo', '.hint', '.reset']) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box, selector).not.toBeNull();
+    expect(box!.x, selector).toBeCloseTo(paneBox!.x + borders.left, 0);
+    expect(box!.x + box!.width, selector).toBeCloseTo(
+      paneBox!.x + paneBox!.width - borders.right,
+      0,
+    );
+  }
+
+  const overflow = await pane.evaluate(
+    (element) => element.scrollWidth - element.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+
+  const title = page.getByLabel('Title', { exact: true });
+  await title.focus();
+  await expect(title).toHaveCSS('outline-width', '2px');
+  await expect(title).toHaveCSS('outline-style', 'solid');
+});
+
 test('exports a 300 DPI JPG and PDF', async ({ page }) => {
   await page.goto('/');
 
@@ -152,9 +198,10 @@ test('switches between US Letter and A4', async ({ page }) => {
 
   const canvas = page.locator('canvas');
   await expect(canvas).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: 'US Letter' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'US Letter' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   await page.getByRole('button', { name: 'A4' }).click();
   await expect(page.getByRole('button', { name: 'A4' })).toHaveAttribute(
@@ -187,14 +234,16 @@ test('imports a photo, changes fit, and pans', async ({ page }) => {
     .locator('input[type=file][accept*="image"]')
     .setInputFiles('tests/fixtures/photo.jpg');
   await expect(inspector).toContainText('600 × 400 px');
-  await expect(
-    page.getByRole('button', { name: 'Cover' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Cover' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   await page.getByRole('button', { name: 'Contain' }).click();
-  await expect(
-    page.getByRole('button', { name: 'Contain' }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Contain' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 
   // Cover again so there is horizontal slack to pan.
   await page.getByRole('button', { name: 'Cover' }).click();
@@ -241,7 +290,9 @@ test('rejects a HEIC file with a clear message', async ({ page }) => {
     .setInputFiles('tests/fixtures/sample.heic');
 
   await expect(
-    page.getByRole('complementary', { name: 'Selected page' }).getByRole('alert'),
+    page
+      .getByRole('complementary', { name: 'Selected page' })
+      .getByRole('alert'),
   ).toContainText('HEIC');
 });
 
@@ -366,6 +417,7 @@ test.describe('narrow screen', () => {
   test('uses edge drawers and keeps the editor inside the viewport', async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
 
     const pagesNav = page.getByRole('navigation', { name: 'Pages' });
@@ -453,6 +505,28 @@ test.describe('narrow screen', () => {
       .getByRole('button', { name: 'Open page settings panel' })
       .click();
     await expect(inspector).toContainText('Front cover');
+  });
+
+  test('scrolls from the editor to the About section', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+
+    const root = page.locator('#editor-root');
+    const before = await root.boundingBox();
+    expect(before).not.toBeNull();
+    expect(before!.height).toBeCloseTo(844, 0);
+
+    const canScroll = await page.evaluate(
+      () => document.documentElement.scrollHeight > window.innerHeight,
+    );
+    expect(canScroll).toBe(true);
+
+    await page.locator('.about').scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    const after = await root.boundingBox();
+    expect(after).not.toBeNull();
+    expect(after!.height).toBeCloseTo(before!.height, 1);
   });
 
   test('imports a photo into a top-row page', async ({ page }) => {

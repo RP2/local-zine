@@ -48,12 +48,22 @@ describe('paper geometry', () => {
           const panel = panelRectMm(paper, col, row);
           expect(panel.x).toBeCloseTo(col * panel.width, 10);
           expect(panel.y).toBeCloseTo(row * panel.height, 10);
-          expect(panel.x + panel.width).toBeLessThanOrEqual(sheet.widthMm + 1e-9);
-          expect(panel.y + panel.height).toBeLessThanOrEqual(sheet.heightMm + 1e-9);
+          expect(panel.x + panel.width).toBeLessThanOrEqual(
+            sheet.widthMm + 1e-9,
+          );
+          expect(panel.y + panel.height).toBeLessThanOrEqual(
+            sheet.heightMm + 1e-9,
+          );
         }
       }
-      expect(COLUMNS * panelSizeMm(paper).widthMm).toBeCloseTo(sheet.widthMm, 10);
-      expect(ROWS * panelSizeMm(paper).heightMm).toBeCloseTo(sheet.heightMm, 10);
+      expect(COLUMNS * panelSizeMm(paper).widthMm).toBeCloseTo(
+        sheet.widthMm,
+        10,
+      );
+      expect(ROWS * panelSizeMm(paper).heightMm).toBeCloseTo(
+        sheet.heightMm,
+        10,
+      );
     });
   }
 
@@ -124,11 +134,7 @@ describe('paper geometry', () => {
         ?.page,
     ).toBe('p2');
     expect(
-      panelAtPointMm(
-        'letter',
-        panel.widthMm * 2.5,
-        panel.heightMm * 1.5,
-      )?.page,
+      panelAtPointMm('letter', panel.widthMm * 2.5, panel.heightMm * 1.5)?.page,
     ).toBe('p1');
 
     expect(panelAtPointMm('letter', -0.001, 0)).toBeUndefined();

@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  clampPan,
-  clampZoom,
-  dragPan,
-  layoutImage,
-} from '../src/core/image';
+import { clampPan, clampZoom, dragPan, layoutImage } from '../src/core/image';
 
 describe('image layout', () => {
   it('covers the panel and leaves no slack when aspects match', () => {

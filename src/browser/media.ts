@@ -4,7 +4,13 @@ export const ACCEPTED_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/heic-sequence',
+  'image/heif-sequence',
 ] as const;
+
+const GENERIC_MIME_TYPES = new Set(['', 'application/octet-stream']);
 
 export interface ImportedMedia {
   id: string;
@@ -15,24 +21,26 @@ export interface ImportedMedia {
 }
 
 function isHeic(file: File): boolean {
-  return (
-    /heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)
-  );
+  const type = file.type.toLowerCase();
+  if (type.startsWith('image/heic') || type.startsWith('image/heif')) {
+    return true;
+  }
+  if (!GENERIC_MIME_TYPES.has(type)) return false;
+  return /\.(heic|heif)$/i.test(file.name);
 }
 
 function isAccepted(file: File): boolean {
+  const type = file.type.toLowerCase();
+  if ((ACCEPTED_TYPES as readonly string[]).includes(type)) return true;
   return (
-    (ACCEPTED_TYPES as readonly string[]).includes(file.type) ||
-    /\.(jpe?g|png|webp)$/i.test(file.name)
+    GENERIC_MIME_TYPES.has(type) &&
+    /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)
   );
 }
 
 export function validatePhoto(file: File): string | null {
-  if (isHeic(file)) {
-    return 'HEIC and HEIF are not supported. Export the photo as JPEG or PNG first.';
-  }
   if (!isAccepted(file)) {
-    return 'Choose a JPEG, PNG, or WebP image.';
+    return 'Choose a JPEG, PNG, WebP, HEIC, or HEIF image.';
   }
   if (file.size > MAX_FILE_BYTES) {
     return `That photo is over ${MAX_FILE_BYTES / 1024 / 1024} MB.`;
@@ -49,7 +57,11 @@ async function decode(file: File): Promise<ImageBitmap> {
     try {
       return await createImageBitmap(file);
     } catch {
-      throw new Error('That image could not be decoded. Try a JPEG or PNG.');
+      throw new Error(
+        isHeic(file)
+          ? 'This browser cannot decode HEIC. On iPhone, pick from Photos so iOS converts it to JPEG. Otherwise, export a JPEG or PNG.'
+          : 'That image could not be decoded. Try a JPEG or PNG.',
+      );
     }
   }
 }

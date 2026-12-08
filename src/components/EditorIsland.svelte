@@ -1,17 +1,9 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
-  import {
-    downloadBlob,
-    exportJpeg,
-    exportPdf,
-  } from '../browser/export';
+  import { downloadBlob, exportJpeg, exportPdf } from '../browser/export';
   import { importPhoto } from '../browser/media';
   import type { ImportedMedia } from '../browser/media';
-  import {
-    clearZine,
-    loadZine,
-    saveZine,
-  } from '../browser/storage';
+  import { clearZine, loadZine, saveZine } from '../browser/storage';
   import { exportZine, hydrateZine, importZine } from '../browser/zine';
   import { clampZoom } from '../core/image';
   import {
@@ -71,9 +63,7 @@
   $effect(() => {
     if (!ready) return;
 
-    const snapshot = JSON.parse(
-      JSON.stringify(manifest),
-    ) as ZineManifest;
+    const snapshot = JSON.parse(JSON.stringify(manifest)) as ZineManifest;
     const blobs: Record<string, Blob> = {};
 
     for (const [id, item] of Object.entries(media)) {
@@ -117,9 +107,7 @@
       exportOpen = false;
     } catch (error) {
       exportError =
-        error instanceof Error
-          ? error.message
-          : 'Could not open that .zine.';
+        error instanceof Error ? error.message : 'Could not open that .zine.';
     } finally {
       exporting = false;
     }
@@ -174,19 +162,14 @@
         (spread): spread is ImageState => spread !== null,
       ),
     ];
-    return states.some(
-      (state) => state !== except && state.mediaId === id,
-    );
+    return states.some((state) => state !== except && state.mediaId === id);
   }
 
   function setPaper(paper: PaperSize) {
     manifest.paper = paper;
   }
 
-  function setCover(
-    field: 'title' | 'subtitle' | 'author',
-    value: string,
-  ) {
+  function setCover(field: 'title' | 'subtitle' | 'author', value: string) {
     manifest.cover[field] = value;
   }
 
@@ -452,7 +435,8 @@
     />
 
     <nav aria-label="Project">
-      <a href="/proof/">Fold guide</a>
+      <a href="/guide/">Guide</a>
+      <a href="/proof/">Fold proof</a>
     </nav>
   </header>
 

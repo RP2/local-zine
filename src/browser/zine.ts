@@ -1,11 +1,7 @@
 import { exportFilename } from '../core/filename';
 import { manifestSchema } from '../core/schema';
 import type { ZineManifest } from '../core/schema';
-import {
-  MAX_ZINE_BYTES,
-  packZine,
-  unpackZine,
-} from '../core/zine-file';
+import { MAX_ZINE_BYTES, packZine, unpackZine } from '../core/zine-file';
 import type { ImportedMedia } from './media';
 
 export interface LoadedZine {

@@ -80,10 +80,6 @@
     cursor: pointer;
   }
 
-  button:last-child {
-    border-bottom: 0;
-  }
-
   button:hover,
   button.active {
     background: var(--ink);

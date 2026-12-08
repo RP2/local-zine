@@ -8,8 +8,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // The production origin. Set PUBLIC_SITE_URL only to override it for a
 // preview deployment or a domain move.
-const site =
-  process.env.PUBLIC_SITE_URL ?? 'https://zine.rileyperalta.com';
+const site = process.env.PUBLIC_SITE_URL ?? 'https://zine.rileyperalta.com';
 
 // Vite reports `build.ssr: true` during Astro's build, so vite-plugin-pwa
 // skips its own closeBundle. Generate the precache service worker after the
@@ -48,8 +47,7 @@ export default defineConfig({
   integrations: [
     svelte(),
     sitemap({
-      filter: (page) =>
-        !page.includes('/proof') && !page.includes('/404'),
+      filter: (page) => !page.includes('/proof') && !page.includes('/404'),
     }),
     pwaServiceWorker(),
   ],

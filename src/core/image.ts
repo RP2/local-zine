@@ -60,10 +60,7 @@ export function layoutImage(input: ImageLayoutInput): ImageLayout {
 
   const baseScale =
     input.fit === 'cover'
-      ? Math.max(
-          input.panelWidth / imageWidth,
-          input.panelHeight / imageHeight,
-        )
+      ? Math.max(input.panelWidth / imageWidth, input.panelHeight / imageHeight)
       : Math.min(
           input.panelWidth / imageWidth,
           input.panelHeight / imageHeight,
@@ -106,15 +103,11 @@ export function dragPan(input: PanDragInput): { panX: number; panY: number } {
   const panX =
     input.slackX === 0
       ? clampPan(input.panX)
-      : clampPan(
-          input.panX + (2 * sign * input.deltaX) / input.slackX,
-        );
+      : clampPan(input.panX + (2 * sign * input.deltaX) / input.slackX);
   const panY =
     input.slackY === 0
       ? clampPan(input.panY)
-      : clampPan(
-          input.panY + (2 * sign * input.deltaY) / input.slackY,
-        );
+      : clampPan(input.panY + (2 * sign * input.deltaY) / input.slackY);
 
   return { panX, panY };
 }
