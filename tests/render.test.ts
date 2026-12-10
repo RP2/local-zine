@@ -502,9 +502,16 @@ describe('sheet renderer', () => {
 
     const cut = ctx.lines.filter((call) => call.style === SHEET_COLORS.cut);
     expect(cut).toHaveLength(1);
+    expect(cut[0].dash).toEqual(folds[0].dash);
+    expect(cut[0].lineWidth).toBeCloseTo(folds[0].lineWidth, 10);
 
     const ink = ctx.lines.filter((call) => call.style === SHEET_COLORS.ink);
     expect(ink).toHaveLength(0);
+
+    const paper = ctx.lines.filter(
+      (call) => call.style === SHEET_COLORS.paper,
+    );
+    expect(paper).toHaveLength(0);
   });
 
   it('tints the selected panel without moving its border', () => {

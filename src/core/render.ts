@@ -226,15 +226,20 @@ export function renderSheet(
 
   const cut = cutLineMm(manifest.paper);
 
-  // Paper underlay so the cut reads over any photo, including red content.
-  ctx.setLineDash([]);
-  ctx.strokeStyle = SHEET_COLORS.paper;
-  ctx.lineWidth = hairline * 4;
-  line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
+  // Editor-only paper underlay so the cut reads over any photo. Export keeps
+  // the red dotted line clean, with no white halo.
+  if (!print) {
+    ctx.setLineDash([]);
+    ctx.strokeStyle = SHEET_COLORS.paper;
+    ctx.lineWidth = hairline * 4;
+    line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
+  }
 
-  ctx.setLineDash([2, 1.5]);
+  // Export uses the same dotted rhythm and weight as the folds, so the cut
+  // stays legible without a heavy line across the artwork. Red still marks it.
+  ctx.setLineDash(print ? [1.6, 1.6] : [2, 1.5]);
   ctx.strokeStyle = SHEET_COLORS.cut;
-  ctx.lineWidth = hairline * 2;
+  ctx.lineWidth = hairline * (print ? 1.1 : 2);
   line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
 
   if (!print && selected) {
