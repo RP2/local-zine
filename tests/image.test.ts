@@ -130,7 +130,7 @@ describe('drag pan', () => {
       rotation: 0,
     });
 
-    expect(result.panX).toBeCloseTo(0.35, 10);
+    expect(result.panX).toBeCloseTo(0.25, 10);
     expect(result.panY).toBeCloseTo(-0.28, 10);
   });
 
@@ -145,7 +145,7 @@ describe('drag pan', () => {
       rotation: 180,
     });
 
-    expect(result.panX).toBeCloseTo(-0.35, 10);
+    expect(result.panX).toBeCloseTo(-0.25, 10);
     expect(result.panY).toBeCloseTo(0.28, 10);
   });
 

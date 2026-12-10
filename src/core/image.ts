@@ -97,8 +97,12 @@ export interface PanDragInput {
   rotation: 0 | 180;
 }
 
-/** Pointer movement is damped so small drags do not jump the crop. */
-const PAN_SENSITIVITY = 0.7;
+/**
+ * Pointer movement is damped so small drags do not jump the crop.
+ * Landscape photos have more horizontal travel, so X is damped further.
+ */
+const PAN_SENSITIVITY_X = 0.5;
+const PAN_SENSITIVITY_Y = 0.7;
 
 /** Convert a pointer drag into clamped pan values. */
 export function dragPan(input: PanDragInput): { panX: number; panY: number } {
@@ -108,14 +112,14 @@ export function dragPan(input: PanDragInput): { panX: number; panY: number } {
       ? clampPan(input.panX)
       : clampPan(
           input.panX +
-            (2 * PAN_SENSITIVITY * sign * input.deltaX) / input.slackX,
+            (2 * PAN_SENSITIVITY_X * sign * input.deltaX) / input.slackX,
         );
   const panY =
     input.slackY === 0
       ? clampPan(input.panY)
       : clampPan(
           input.panY +
-            (2 * PAN_SENSITIVITY * sign * input.deltaY) / input.slackY,
+            (2 * PAN_SENSITIVITY_Y * sign * input.deltaY) / input.slackY,
         );
 
   return { panX, panY };
