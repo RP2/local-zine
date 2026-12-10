@@ -180,7 +180,7 @@ test('can disable print guides', async ({ page }) => {
 
   const guides = page.getByLabel('Print guides');
   await expect(guides).toBeChecked();
-  await guides.uncheck();
+  await page.getByText('Print guides', { exact: true }).click();
   await expect(guides).not.toBeChecked();
 });
 

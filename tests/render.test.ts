@@ -6,6 +6,7 @@ import {
 } from '../src/core/render';
 import { createDefaultManifest } from '../src/core/schema';
 import {
+  SAFE_MARGIN_MM,
   cutLineMm,
   panelRectMm,
   sheetSizeMm,
@@ -193,10 +194,11 @@ describe('sheet renderer', () => {
     });
   });
 
-  it('draws the sheet border and a safe margin for all eight panels', () => {
-    const { ctx, sheet } = render();
+  it('draws the sheet border and one safe margin for the selected panel', () => {
+    const { ctx, sheet } = render('front-cover');
+    const rect = panelRectMm('letter', 1, 1);
 
-    expect(ctx.strokes).toHaveLength(9);
+    expect(ctx.strokes).toHaveLength(2);
 
     const border = ctx.strokes.find((call) => call.dash.length === 0);
     const margins = ctx.strokes.filter((call) => call.dash.length > 0);
@@ -208,7 +210,14 @@ describe('sheet renderer', () => {
       height: sheet.heightMm,
       style: SHEET_COLORS.ink,
     });
-    expect(margins).toHaveLength(8);
+    expect(margins).toHaveLength(1);
+    expect(margins[0]).toMatchObject({
+      x: rect.x + SAFE_MARGIN_MM,
+      y: rect.y + SAFE_MARGIN_MM,
+      width: rect.width - SAFE_MARGIN_MM * 2,
+      height: rect.height - SAFE_MARGIN_MM * 2,
+      style: SHEET_COLORS.safe,
+    });
   });
 
   it('draws dotted column dividers but leaves the centre to the fold', () => {
@@ -244,19 +253,18 @@ describe('sheet renderer', () => {
     expect(line?.points[1].y).toBeCloseTo(cut.y, 10);
   });
 
-  it('lays a paper underlay beneath the cut', () => {
+  it('draws the cut without a paper halo', () => {
     const { ctx } = render();
     const cut = cutLineMm('letter');
 
-    const underlay = ctx.lines.find(
-      (call) => call.style === SHEET_COLORS.paper && call.points.length === 2,
-    );
+    expect(
+      ctx.lines.some((call) => call.style === SHEET_COLORS.paper),
+    ).toBe(false);
 
-    expect(underlay).toBeDefined();
-    expect(underlay?.points[0].x).toBeCloseTo(cut.x, 10);
-    expect(underlay?.points[0].y).toBeCloseTo(cut.y, 10);
-    expect(underlay?.points[1].x).toBeCloseTo(cut.x + cut.length, 10);
-    expect(underlay?.dash).toEqual([]);
+    const line = ctx.lines.find((call) => call.style === SHEET_COLORS.cut);
+    expect(line?.points[0].x).toBeCloseTo(cut.x, 10);
+    expect(line?.points[0].y).toBeCloseTo(cut.y, 10);
+    expect(line?.points[1].x).toBeCloseTo(cut.x + cut.length, 10);
   });
 
   it('marks both fold axes', () => {
@@ -576,7 +584,7 @@ describe('sheet renderer', () => {
     expect(ctx.strokes).toHaveLength(0);
   });
 
-  it('tints the selected panel without moving its border', () => {
+  it('tints the selected panel', () => {
     const { ctx } = render('front-cover');
     const rect = panelRectMm('letter', 1, 1);
 

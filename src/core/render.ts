@@ -182,8 +182,16 @@ export function renderSheet(
       drawPlaceholder(ctx, slot, rect, placeholder);
     }
 
-    for (const slot of IMPOSITION) {
-      const rect = panelRectMm(manifest.paper, slot.col, slot.row);
+    // One safe-margin box for the selected panel; eight boxes is just noise.
+    const selectedSlot = selected
+      ? IMPOSITION.find((slot) => slot.page === selected)
+      : undefined;
+    if (selectedSlot) {
+      const rect = panelRectMm(
+        manifest.paper,
+        selectedSlot.col,
+        selectedSlot.row,
+      );
       ctx.setLineDash([1.2, 1.2]);
       ctx.strokeStyle = SHEET_COLORS.safe;
       ctx.lineWidth = hairline * 0.75;
@@ -258,37 +266,12 @@ export function renderSheet(
 
   const cut = cutLineMm(manifest.paper);
 
-  // Editor-only paper underlay so the cut reads over any photo. Export keeps
-  // the red dotted line clean, with no white halo.
-  if (!print) {
-    ctx.setLineDash([]);
-    ctx.strokeStyle = SHEET_COLORS.paper;
-    ctx.lineWidth = hairline * 4;
-    line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
-  }
-
-  // Export uses the same dotted rhythm and weight as the folds, so the cut
-  // stays legible without a heavy line across the artwork. Red still marks it.
+  // No paper halo: the red line sits directly on the artwork. Export uses
+  // the same dotted rhythm and weight as the folds, so it stays subtle.
   ctx.setLineDash(print ? [1.6, 1.6] : [2, 1.5]);
   ctx.strokeStyle = SHEET_COLORS.cut;
   ctx.lineWidth = hairline * (print ? 1.1 : 2);
   line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
-  }
-
-  if (editor && selected) {
-    const slot = IMPOSITION.find((item) => item.page === selected);
-    if (slot) {
-      const rect = panelRectMm(manifest.paper, slot.col, slot.row);
-      ctx.setLineDash([]);
-      ctx.strokeStyle = SHEET_COLORS.ink;
-      ctx.lineWidth = hairline * 2;
-      ctx.strokeRect(
-        rect.x + hairline,
-        rect.y + hairline,
-        rect.width - hairline * 2,
-        rect.height - hairline * 2,
-      );
-    }
   }
 
   ctx.restore();
