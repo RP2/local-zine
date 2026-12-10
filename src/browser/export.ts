@@ -9,9 +9,15 @@ export interface ExportResult {
   filename: string;
 }
 
+export interface ExportOptions {
+  /** Include fold and cut guides in the exported sheet. Defaults to true. */
+  guides?: boolean;
+}
+
 function renderAtPrintSize(
   manifest: ZineManifest,
   media: Record<string, ImportedMedia>,
+  guides: boolean,
 ): HTMLCanvasElement {
   const pixels = sheetPixels(manifest.paper);
   const canvas = document.createElement('canvas');
@@ -25,7 +31,7 @@ function renderAtPrintSize(
     widthPx: pixels.width,
     heightPx: pixels.height,
     selected: null,
-    guides: 'print',
+    guides: guides ? 'print' : 'none',
     media: (id) => {
       const item = media[id];
       return item
@@ -53,8 +59,9 @@ function canvasJpeg(canvas: HTMLCanvasElement): Promise<Blob> {
 export async function exportJpeg(
   manifest: ZineManifest,
   media: Record<string, ImportedMedia>,
+  options: ExportOptions = {},
 ): Promise<ExportResult> {
-  const canvas = renderAtPrintSize(manifest, media);
+  const canvas = renderAtPrintSize(manifest, media, options.guides ?? true);
   return {
     blob: await canvasJpeg(canvas),
     filename: exportFilename(manifest.cover.title, 'jpg'),
@@ -64,8 +71,9 @@ export async function exportJpeg(
 export async function exportPdf(
   manifest: ZineManifest,
   media: Record<string, ImportedMedia>,
+  options: ExportOptions = {},
 ): Promise<ExportResult> {
-  const canvas = renderAtPrintSize(manifest, media);
+  const canvas = renderAtPrintSize(manifest, media, options.guides ?? true);
   const jpeg = await canvasJpeg(canvas);
 
   const { PDFDocument } = await import('pdf-lib');

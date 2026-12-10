@@ -37,6 +37,7 @@
   let exporting = $state(false);
   let exportError = $state('');
   let exportOpen = $state(false);
+  let exportGuides = $state(true);
   let ready = $state(false);
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
   let zineInput: HTMLInputElement | undefined = $state();
@@ -327,8 +328,8 @@
     try {
       const result =
         format === 'jpg'
-          ? await exportJpeg(manifest, media)
-          : await exportPdf(manifest, media);
+          ? await exportJpeg(manifest, media, { guides: exportGuides })
+          : await exportPdf(manifest, media, { guides: exportGuides });
       downloadBlob(result.blob, result.filename);
       exportOpen = false;
     } catch (error) {
@@ -402,6 +403,11 @@
     <details class="export" bind:open={exportOpen}>
       <summary>Export</summary>
       <div class="export-menu">
+        <label class="export-guides">
+          <input type="checkbox" bind:checked={exportGuides} />
+          <span>Print guides</span>
+        </label>
+
         <button
           type="button"
           onclick={() => downloadExport('jpg')}
@@ -690,6 +696,25 @@
     min-width: 11rem;
     border: 1px solid var(--line);
     background: var(--paper);
+  }
+
+  .export-guides {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .export-guides input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ink);
   }
 
   .export-menu button {

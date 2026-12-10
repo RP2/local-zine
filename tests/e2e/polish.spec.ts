@@ -174,6 +174,16 @@ test('changes caption alignment, size, and text background', async ({
   await expect(background).not.toBeChecked();
 });
 
+test('can disable print guides', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('summary').click();
+
+  const guides = page.getByLabel('Print guides');
+  await expect(guides).toBeChecked();
+  await guides.uncheck();
+  await expect(guides).not.toBeChecked();
+});
+
 test('toggles the cover text background', async ({ page }) => {
   await page.goto('/');
 

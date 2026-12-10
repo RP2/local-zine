@@ -514,6 +514,68 @@ describe('sheet renderer', () => {
     expect(paper).toHaveLength(0);
   });
 
+  it('omits the guide across a spread image in print', () => {
+    const manifest = createDefaultManifest('letter');
+    manifest.spreads['p3-p4'] = {
+      mediaId: 'photo',
+      fit: 'cover',
+      panX: 0,
+      panY: 0,
+      zoom: 1,
+      rotation: 0,
+    };
+
+    const ctx = new FakeContext();
+    const sheet = sheetSizeMm('letter');
+    const panel = panelRectMm('letter', 0, 0);
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, {
+      widthPx,
+      heightPx,
+      guides: 'print',
+      media: () => ({
+        image: {} as CanvasImageSource,
+        width: 200,
+        height: 100,
+      }),
+    });
+
+    const folds = ctx.lines.filter(
+      (call) => call.style === SHEET_COLORS.fold,
+    );
+    const gutter = folds.find(
+      (call) =>
+        Math.abs(call.points[0].x - panel.width * 3) < 1e-9,
+    );
+
+    expect(gutter).toBeDefined();
+    expect(gutter!.points[0].y).toBeCloseTo(panel.height, 10);
+    expect(gutter!.points[1].y).toBeCloseTo(sheet.heightMm, 10);
+  });
+
+  it('can omit all guides from an export', () => {
+    const manifest = createDefaultManifest('letter');
+    const sheet = sheetSizeMm('letter');
+    const ctx = new FakeContext();
+    const widthPx = 1400;
+    const heightPx = Math.round(
+      (widthPx * sheet.heightMm) / sheet.widthMm,
+    );
+
+    renderSheet(ctx, manifest, {
+      widthPx,
+      heightPx,
+      guides: 'none',
+    });
+
+    expect(ctx.lines).toHaveLength(0);
+    expect(ctx.strokes).toHaveLength(0);
+  });
+
   it('tints the selected panel without moving its border', () => {
     const { ctx } = render('front-cover');
     const rect = panelRectMm('letter', 1, 1);
