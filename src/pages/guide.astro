@@ -99,6 +99,30 @@ import Base from '../layouts/Base.astro';
           Keep the file in sRGB. If a print shop asks, request 300 DPI, sRGB,
           exact page size, and single-sided printing.
         </p>
+
+        <h3 id="macos-borderless">Print to the paper edge on macOS</h3>
+        <p>Preview cannot force borderless printing. In Preview:</p>
+        <ol>
+          <li>Choose File → Print, then click Show Details.</li>
+          <li>
+            Open the Paper Size menu. Each paper size has a submenu arrow on
+            the right.
+          </li>
+          <li>
+            Point at US Letter or A4 and choose US Letter Borderless or A4
+            Borderless.
+          </li>
+          <li>Set Orientation to landscape and Scale to 100 percent.</li>
+          <li>Turn off Scale to Fit and Auto Rotate.</li>
+        </ol>
+        <p>
+          If your printer driver shows Amount of Extension or Expansion, keep
+          it low. Many inkjet printers allow Borderless only on photo paper. If
+          the submenu has no borderless entry, the printer cannot print to the
+          edge. Print at 100 percent and trim the outer white edge, or use a
+          print shop. Do not use Scale to Fit; it changes the sheet dimensions
+          and fold positions.
+        </p>
       </section>
 
       <section>
@@ -286,6 +310,14 @@ import Base from '../layouts/Base.astro';
           menu to keep a portable file, then Open .zine to restore it later or
           on another device. Clearing browser site data removes the local
           autosave.
+        </p>
+        <h3>How do I print to the paper edge on macOS?</h3>
+        <p>
+          Open the Paper Size menu, use the submenu arrow next to US Letter or
+          A4, and choose US Letter Borderless or A4 Borderless. Print at 100
+          percent with Scale to Fit and Auto Rotate off. Preview cannot force
+          borderless printing if the printer driver does not support it. The
+          full steps are in <a href="#macos-borderless">Print settings</a>.
         </p>
       </section>
     </article>
