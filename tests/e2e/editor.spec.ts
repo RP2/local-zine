@@ -202,11 +202,19 @@ test('switches between US Letter and A4', async ({ page }) => {
     'aria-pressed',
     'true',
   );
+  await expect(page.getByRole('button', { name: 'US Letter' })).toHaveAttribute(
+    'data-size',
+    '8.5 × 11 in',
+  );
 
   await page.getByRole('button', { name: 'A4' }).click();
   await expect(page.getByRole('button', { name: 'A4' })).toHaveAttribute(
     'aria-pressed',
     'true',
+  );
+  await expect(page.getByRole('button', { name: 'A4' })).toHaveAttribute(
+    'data-size',
+    '8.27 × 11.69 in',
   );
 
   await expect
