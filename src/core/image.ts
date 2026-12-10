@@ -97,17 +97,26 @@ export interface PanDragInput {
   rotation: 0 | 180;
 }
 
+/** Pointer movement is damped so small drags do not jump the crop. */
+const PAN_SENSITIVITY = 0.7;
+
 /** Convert a pointer drag into clamped pan values. */
 export function dragPan(input: PanDragInput): { panX: number; panY: number } {
   const sign = input.rotation === 180 ? -1 : 1;
   const panX =
     input.slackX === 0
       ? clampPan(input.panX)
-      : clampPan(input.panX + (2 * sign * input.deltaX) / input.slackX);
+      : clampPan(
+          input.panX +
+            (2 * PAN_SENSITIVITY * sign * input.deltaX) / input.slackX,
+        );
   const panY =
     input.slackY === 0
       ? clampPan(input.panY)
-      : clampPan(input.panY + (2 * sign * input.deltaY) / input.slackY);
+      : clampPan(
+          input.panY +
+            (2 * PAN_SENSITIVITY * sign * input.deltaY) / input.slackY,
+        );
 
   return { panX, panY };
 }

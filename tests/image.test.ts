@@ -130,8 +130,8 @@ describe('drag pan', () => {
       rotation: 0,
     });
 
-    expect(result.panX).toBeCloseTo(0.5, 10);
-    expect(result.panY).toBeCloseTo(-0.4, 10);
+    expect(result.panX).toBeCloseTo(0.35, 10);
+    expect(result.panY).toBeCloseTo(-0.28, 10);
   });
 
   it('flips the drag direction for a 180 degree panel', () => {
@@ -145,8 +145,8 @@ describe('drag pan', () => {
       rotation: 180,
     });
 
-    expect(result.panX).toBeCloseTo(-0.5, 10);
-    expect(result.panY).toBeCloseTo(0.4, 10);
+    expect(result.panX).toBeCloseTo(-0.35, 10);
+    expect(result.panY).toBeCloseTo(0.28, 10);
   });
 
   it('does not pan an axis with no slack', () => {
