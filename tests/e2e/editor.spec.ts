@@ -203,7 +203,7 @@ test('switches between US Letter and A4', async ({ page }) => {
     'true',
   );
   await expect(page.getByRole('button', { name: 'US Letter' })).toHaveAttribute(
-    'data-size',
+    'title',
     '8.5 × 11 in',
   );
 
@@ -213,7 +213,7 @@ test('switches between US Letter and A4', async ({ page }) => {
     'true',
   );
   await expect(page.getByRole('button', { name: 'A4' })).toHaveAttribute(
-    'data-size',
+    'title',
     '8.27 × 11.69 in',
   );
 

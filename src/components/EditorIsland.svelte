@@ -384,19 +384,11 @@
           type="button"
           class:active={manifest.paper === paper}
           aria-pressed={manifest.paper === paper}
-          aria-describedby={`paper-size-${paper}`}
-          data-size={paper === 'letter'
-            ? '8.5 × 11 in'
-            : '8.27 × 11.69 in'}
+          title={paper === 'letter' ? '8.5 × 11 in' : '8.27 × 11.69 in'}
           onclick={() => setPaper(paper)}
         >
           {paper === 'letter' ? 'US Letter' : 'A4'}
         </button>
-        <span id={`paper-size-${paper}`} class="sr-only">
-          {paper === 'letter'
-            ? '8.5 by 11 inches, landscape'
-            : '8.27 by 11.69 inches, landscape'}
-        </span>
       {/each}
     </div>
 
@@ -578,7 +570,6 @@
   }
 
   .paper-toggle button {
-    position: relative;
     min-height: 2.75rem;
     padding: 0 0.7rem;
     border: 0;
@@ -589,53 +580,6 @@
     font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
-  }
-
-  .paper-toggle button::after {
-    content: attr(data-size);
-    position: absolute;
-    top: calc(100% + 0.35rem);
-    left: 50%;
-    z-index: 3;
-    padding: 0.2rem 0.4rem;
-    border: 1px solid var(--line);
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--mono);
-    font-size: 0.6875rem;
-    font-weight: 400;
-    white-space: nowrap;
-    transform: translateX(-50%);
-    pointer-events: none;
-    display: none;
-  }
-
-  .paper-toggle button:first-of-type::after {
-    left: 0;
-    transform: none;
-  }
-
-  .paper-toggle button:last-of-type::after {
-    right: 0;
-    left: auto;
-    transform: none;
-  }
-
-  .paper-toggle button:hover::after,
-  .paper-toggle button:focus-visible::after {
-    display: block;
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 
   .paper-toggle button:last-child {
