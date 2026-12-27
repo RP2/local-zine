@@ -11,8 +11,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 const site = process.env.PUBLIC_SITE_URL ?? 'https://zine.rileyperalta.com';
 
 // Vite reports `build.ssr: true` during Astro's build, so vite-plugin-pwa
-// skips its own closeBundle. Generate the precache service worker after the
-// static output exists instead.
+// skips its own closeBundle. It emits manifest.webmanifest only; generate the
+// precache service worker after the static output exists. Registration lives
+// in public/registerSW.js so *.pages.dev never registers a worker.
 function pwaServiceWorker() {
   return {
     name: 'local-zine-pwa-service-worker',
@@ -60,8 +61,8 @@ export default defineConfig({
     plugins: [
       VitePWA({
         registerType: 'autoUpdate',
-        // External registration script so `script-src 'self'` stays valid.
-        injectRegister: 'script-defer',
+        // Registration lives in public/registerSW.js so it can skip *.pages.dev.
+        injectRegister: false,
         manifest: {
           name: 'Local Zine',
           short_name: 'Local Zine',
@@ -85,14 +86,6 @@ export default defineConfig({
               type: 'image/png',
               purpose: 'any',
             },
-          ],
-        },
-        workbox: {
-          globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,xml,txt}'],
-          navigateFallbackDenylist: [
-            /^\/sitemap/,
-            /^\/robots\.txt$/,
-            /^\/llms\.txt$/,
           ],
         },
       }),
