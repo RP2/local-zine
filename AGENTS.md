@@ -42,7 +42,7 @@ A local-first, privacy-first photo zine maker. One sheet, eight pages. All proce
 - Self-hosted static font files in `public/fonts/` (planned in v3 Phase 0): lazy-loaded per face via `FontFace` from same-origin bytes, never from a CDN. OFL and Apache-2.0 fonts ship with license files beside them and a credits page.
 - Planned v3 additions (approved with stated reasons, pinned in Phase 0; not installed yet):
   - `@pdf-lib/fontkit` (MIT, pinned `1.1.1`): required by `pdf-lib` to embed custom fonts as vector PDF text; lazy-loaded only with PDF export.
-  - `uqr` (MIT, zero dependencies, pinned `0.1.3`): local ISO/IEC 18004 QR matrix encoding with pure `boolean[][]` output and no DOM coupling; lazy-loaded only when a QR block exists, verified against segno golden matrices.
+  - `uqr` (MIT, zero dependencies, pinned `0.1.3`): local ISO/IEC 18004 QR matrix encoding with pure `boolean[][]` output and no DOM coupling; lazy-loaded only when a QR block exists, verified against committed independent QR golden matrices.
 
 ## Structure
 

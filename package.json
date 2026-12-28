@@ -20,11 +20,13 @@
   "dependencies": {
     "@astrojs/sitemap": "3.7.7",
     "@astrojs/svelte": "9.1.6",
+    "@pdf-lib/fontkit": "1.1.1",
     "astro": "7.4.14",
     "fflate": "0.8.3",
     "idb": "8.0.4",
     "pdf-lib": "1.17.1",
     "svelte": "5.60.2",
+    "uqr": "0.1.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
