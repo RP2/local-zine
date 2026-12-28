@@ -7,8 +7,9 @@ adds structure, not ornament.
 
 ## Principles
 
-- **Ink on paper.** Two colors: ink and paper. One functional accent (red) for
-  the cut line only.
+- **Ink on paper (chrome).** Editor UI chrome uses ink and paper with one
+  functional accent (red) for the cut line and print warnings. Zine artwork
+  itself has its own user palette (see Zine artwork color).
 - **Square.** No rounded cards, shadows, gradients, glass, or emoji.
 - **Type does the work.** System sans for UI. Monospace for numbers, dimensions,
   and filenames.
@@ -53,16 +54,22 @@ Editor shell:
 
 ## Zine type
 
-Zine content uses system stacks, never downloads:
+Editor UI chrome always uses system sans and mono; chrome never downloads fonts.
+
+Default zine text uses system stacks (zero font downloads on first load):
 
 - **Display:** `Impact → Haettenschweiler → Arial Narrow → Roboto Condensed →
   Liberation Sans Narrow → Arial Black → sans-serif`
 - **Mono:** `Courier New → Courier → Liberation Mono → ui-monospace → monospace`
 - **Serif:** `Georgia → Times New Roman → Liberation Serif → serif`
+- **Sans:** system sans stack.
 
-Default treatment: uppercase display title and author, mono subtitle and
-captions, white type on ink bars, tight leading. Zero font requests, instant
-canvas. Glyphs vary across devices; preview and export match on the device.
+Users may also choose self-hosted static font files bundled in `public/fonts/`
+(lazy-loaded from the same origin only when used, never from a CDN) or load font
+files from their own device (never uploaded). Every text element is an editable
+text box with its own face, size, line height, letter spacing, color, background,
+outline, and position. Default starter treatment (uppercase display title and
+author, mono captions, white type on ink bars) is a preset, not a restriction.
 
 ## Components
 
@@ -76,10 +83,16 @@ canvas. Glyphs vary across devices; preview and export match on the device.
   cut line red dashed.
 - **Selection:** invert. Text selection uses ink background.
 
+## Zine artwork color
+
+The monochrome rule governs editor chrome. Inside the zine itself, users choose
+page, text, bar, frame, shape, and duotone colors (curated swatches plus a
+custom picker). Zine artwork stays sRGB and prints in color.
+
 ## Do not
 
 - No Tailwind, UI kit, component library, icon font, or web-font CDN.
-- No color palette beyond ink, paper, muted, and the cut red.
+- No UI chrome colors beyond ink, paper, muted, and the cut red (selection and focus use ink).
 - No border radius above zero, box shadows, gradients, or load animations.
 - No hero art, marketing copy, badges, or emoji.
 - No controls smaller than 44px or hover-only affordances.

@@ -16,6 +16,7 @@ next.
 
 - [MVP spec](docs/specs/mvp.md)
 - [v1.1 polish spec](docs/specs/v1.1.md)
+- [v3 creative editor spec](docs/specs/v3-creative-editor.md) (planned post-MVP roadmap)
 - [Fold and print](docs/FOLD.md)
 - [Research and prior art](docs/RESEARCH.md)
 - [Architecture decisions](docs/adr/)
@@ -26,18 +27,21 @@ Maintainers keep working notes locally under `docs/internal/`, outside the publi
 
 A classic one-page zine: one sheet, one cut, eight pages. Supports US Letter and A4, landscape, single-sided.
 
-## Non-goals for the MVP
+## Non-goals
 
-Library, accounts, sharing, publishing, server storage, analytics, multi-photo pages, filters, A3, duplex, saddle stitch.
+Accounts, library, server sharing or publishing links, server storage, analytics, A3, Tabloid, 16-page or multi-sheet folds, duplex, saddle stitch, CMYK, and trim bleed with cut-apart crop marks.
+
+Post-MVP planning has promoted multi-photo layouts, free element placement, non-destructive filters, custom fonts, full artwork color, and local-only QR blocks into the planned v3 creative editor scope (see `docs/specs/v3-creative-editor.md`). Those features are planned, not yet built.
 
 ## Deploy
 
-Cloudflare Pages, static assets only:
+Cloudflare Pages, static assets only for the app:
 
 - Build command: `npm run build`
 - Build output directory: `dist`
 - Node 24, pinned in `.nvmrc`.
-- No adapter, no Functions, no `functions/` directory.
+- No adapter and no app backend. `functions/_middleware.js` is the single Cloudflare middleware and touches no app data. On `*.pages.dev` it 301-redirects pages to the canonical origin (with `Cache-Control: no-store`), serves `/sw.js` directly as a non-redirected redirect-only worker, and serves `/registerSW.js` as a no-op.
+- PWA service workers register only on `zine.rileyperalta.com` and loopback hosts (`public/registerSW.js`). Serving `/sw.js` on `*.pages.dev` without a 301 is deliberate: browsers refuse redirected service worker scripts, and an old cached worker on `pages.dev` would otherwise block updates forever and keep showing cached pages off the canonical domain. Covered by `tests/middleware.test.ts` and `tests/e2e/host-redirect.spec.ts`.
 - Production origin: `https://zine.rileyperalta.com`, set in `astro.config.mjs`.
   Set `PUBLIC_SITE_URL` only to override it for a preview or a domain move.
 

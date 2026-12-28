@@ -9,8 +9,8 @@
 | [virgilvox/zine-maker](https://github.com/virgilvox/zine-maker) | MIT | Vue, Konva | Privacy-first, general zine editor, live at zeenster.com |
 | [Infinite-Unknown/foldline](https://github.com/Infinite-Unknown/foldline) | MIT | TypeScript | 3D fold simulator, one-sheet and saddle stitch, proof checks |
 | [lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp) | MIT | React, pdf-lib | PDF imposition for bookbinders |
-| [zine-impositioner](https://gitlab.com/art-apps/zine-impositioner) | Not checked | No-build PWA | Saddle stitch, 3D proof, offline |
-| [snipzine.com](https://snipzine.com/) | Not stated | Web | Eight-page one-sheet, A4/Letter/A3/A2, local processing |
+| [zine-impositioner](https://gitlab.com/art-apps/zine-impositioner) | GPL-3.0-or-later (verified 2026-12-27) | Offline PWA | Saddle stitch, 3D proof, offline |
+| [snipzine.com](https://snipzine.com/) | Domain parked (2026-12-27) | Dead | Redirects to a domain-parking lander as of 2026-12-27; earlier feature claims unverifiable |
 | [Foldio](https://foldio.pro/) | Commercial | Web | PDF to folded book, one-page zine |
 | [Zinewright](https://zinewright.com/) | Commercial | Typst | Manuscript to zine, paid |
 | [Foldsmith](https://foldsmith.app/) | Commercial | Mac app | Signature imposition |
@@ -75,7 +75,20 @@ Discoverability comes from the description and topics, not the name alone:
 
 ## Open research questions
 
-- HEIC support: browsers cannot decode iPhone HEIC. Reject with a clear message in the MVP; consider a WASM decoder later.
-- Canvas size limits on mobile Safari for A3 and larger. Letter and A4 are safe.
-- Fonts: system stacks only for the MVP. No downloads, no licensing surface. Revisit self-hosted OFL fonts only if cross-device exactness matters.
-- CMYK: browsers are RGB only. Document sRGB and leave CMYK to a print shop.
+- HEIC support: Safari 17+ decodes HEIC natively; Chrome/Firefox do not. Decided for v3 (2026-12-27): rely on native decode with clear local-conversion guidance; do not ship WASM HEIC decoders (LGPL-3.0 WASM replaceability and HEVC patent surface plus CSP `wasm-unsafe-eval`). See `docs/specs/v3-creative-editor.md`.
+- Canvas size limits: community-measured iOS Safari canvas area cap is about 16.7 Mpx² (4096×4096). A4 at 300 DPI (~8.7 Mpx²) fits; A3 at 300 DPI (~17.4 Mpx²) exceeds it and would need per-panel compositing into PDF. A3 stays deferred.
+- Fonts: resolved for v3 (ADR-0008). System stacks stay the zero-download default; bundle static per-weight faces for ten verified OFL/Apache-2.0 families with license files and lazy-load via `FontFace`; allow local device font import cached in IndexedDB with opt-in `.zine` embedding. Subsetting fonts with Reserved Font Names requires renaming, so prefer unmodified static files.
+- CMYK: browsers are sRGB only. Document sRGB and leave CMYK to a print shop.
+
+## Post-MVP competitive update (checked 2026-12-27)
+
+Primary sources (official pages and client bundles or open-source docs) were re-checked on 2026-12-27. Full internal notes and source paths are in gitignored `docs/internal/research/post-mvp-competitors.md` and `post-mvp-tech.md`.
+
+- Local Zine already clears all shared table stakes: 8-page imposition with 180° top row, Letter + A4 at 100% scale, exact-size PDF, local no-account editing, photo plus text, and browser persistence, plus `.zine` project files and offline PWA.
+- `fanzines.app` (A4 only) ships photos, text, shapes, 9 templates, per-page background color and `paper-grain`, element rotation/opacity/fill/stroke, print PDF, upright digital PDF, carousel PNG ZIP, and `.fanzine` files. It loads Google Analytics at runtime. Its GitHub repository failed to fetch on 2026-12-27, so open-source status is unverified (imposition credit above remains for the MIT mapping consulted at planning time).
+- `zeenster.com` is the live deployment of `virgilvox/zine-maker` (MIT): free move/resize/rotate handles, marquee multi-select, grouping, layers panel, shapes, freehand draw, per-element typography, half-fold 4-page and 16-page booklet formats. Docs show no per-photo crop controls and no 3D fold preview.
+- `dirtylittlezine.com` v2.0 (vanilla JS, Canvas 2D) already has multi-photo pages (up to 14 via an aspect-aware import planner), free placement with snapping, a continuous Fit/Fill blend, `wrapCovers` and `fuseSpread`, swap/reorder, ~9 fonts loaded from Google Fonts, and a 3D page-turn preview. Despite claiming nothing leaves the device, it loads jsPDF, its QR library, and Google Fonts from CDNs at runtime.
+- `foldline` (MIT) uses self-hosted OFL fonts and a simulator-backed 3D fold proof ("the fold you watch is the check"). `zine-impositioner` (GPL-3.0-or-later, verified) is a saddle-stitch imposer with a three.js proof and vendored dependencies.
+- Canva `/create/zines/` returned 404 and Adobe Express zine page returned 403 on check date, so no zine-specific feature claims are made from them. `snipzine.com` is a parked domain.
+
+Implication adopted in v3 spec: win on unified element composition (multi-photo, free sizing/crop, spread and cover-wrap scopes, rich typography, duotone/halftone, presets, local fonts, local QR blocks) plus shared-display-list exports and physical fold proofs, while strictly keeping zero runtime third-party requests.
