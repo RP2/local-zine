@@ -1,0 +1,603 @@
+{
+  "families": [
+    {
+      "id": "anton",
+      "family": "Anton",
+      "license": "OFL-1.1",
+      "licenseFile": "anton/OFL.txt",
+      "copyright": "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/anton/-/anton-6.0.1.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/anton",
+        "npmVersion": "6.0.1",
+        "npmIntegrity": "sha512-Q4ARCWar+8SAZU9pR9jDArUT/jvcDAvuZdZc9BcHxGLscmwXAFpMdpivMuQ9eA/sFTdXKPLs6mbZA3HGMhDrcA=="
+      },
+      "faces": [
+        {
+          "id": "anton-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "anton/latin-400-normal.woff2",
+            "latinExt": "anton/latin-ext-400-normal.woff2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "archivo-black",
+      "family": "Archivo Black",
+      "license": "OFL-1.1",
+      "licenseFile": "archivo-black/OFL.txt",
+      "copyright": "Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/archivo-black/-/archivo-black-6.0.0.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/archivo-black",
+        "npmVersion": "6.0.0",
+        "npmIntegrity": "sha512-cdJsNTgvP6RExNDE3mAhrbZ4sGH6a4ohMViL/AOSGJZdeph7xAAyjRkNthtAR2NRvAhhxnPDa8Mv9hJZe6UxTA=="
+      },
+      "faces": [
+        {
+          "id": "archivo-black-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "archivo-black/latin-400-normal.woff2",
+            "latinExt": "archivo-black/latin-ext-400-normal.woff2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "syne",
+      "family": "Syne",
+      "license": "OFL-1.1",
+      "licenseFile": "syne/OFL.txt",
+      "copyright": "Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/syne/-/syne-6.0.0.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/syne",
+        "npmVersion": "6.0.0",
+        "npmIntegrity": "sha512-sun/M+dGil8YI9FEQ3ET6IfZsgoUXnzQQyeQQu0WKdaWG0r9vqQ+i7x2x0rdl6qfa8KBWTZj7jsbmQqCA9Y1pA=="
+      },
+      "faces": [
+        {
+          "id": "syne-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "syne/latin-400-normal.woff2",
+            "latinExt": "syne/latin-ext-400-normal.woff2"
+          }
+        },
+        {
+          "id": "syne-700",
+          "weight": 700,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "syne/latin-700-normal.woff2",
+            "latinExt": "syne/latin-ext-700-normal.woff2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bricolage-grotesque",
+      "family": "Bricolage Grotesque",
+      "license": "OFL-1.1",
+      "licenseFile": "bricolage-grotesque/OFL.txt",
+      "copyright": "Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/bricolage-grotesque/-/bricolage-grotesque-6.0.1.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/bricolage-grotesque",
+        "npmVersion": "6.0.1",
+        "npmIntegrity": "sha512-1TgYdnajtn9+3VNqgBfjPYEidg1ZZ0UK+uw1dO3ZqXp8OjJgv6v9s/qRafZItevbvZb+pt6025lAjUdBAho4Lg=="
+      },
+      "faces": [
+        {
+          "id": "bricolage-grotesque-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "bricolage-grotesque/latin-400-normal.woff2",
+            "latinExt": "bricolage-grotesque/latin-ext-400-normal.woff2"
+          }
+        },
+        {
+          "id": "bricolage-grotesque-700",
+          "weight": 700,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "bricolage-grotesque/latin-700-normal.woff2",
+            "latinExt": "bricolage-grotesque/latin-ext-700-normal.woff2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "playfair-display",
+      "family": "Playfair Display",
+      "license": "OFL-1.1",
+      "licenseFile": "playfair-display/OFL.txt",
+      "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\".",
+      "sourceUrl": "https://api.github.com/repos/google/fonts/contents/ofl/playfairdisplay/static?ref=fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0",
+      "reservedFontName": true,
+      "source": {
+        "githubCommit": "fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0",
+        "githubUrls": [
+          "https://api.github.com/repos/google/fonts/contents/ofl/playfairdisplay/static?ref=fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0",
+          "https://raw.githubusercontent.com/google/fonts/fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0/ofl/playfairdisplay/OFL.txt",
+          "https://raw.githubusercontent.com/google/fonts/fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0/ofl/playfairdisplay/static/PlayfairDisplay-Bold.ttf",
+          "https://raw.githubusercontent.com/google/fonts/fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0/ofl/playfairdisplay/static/PlayfairDisplay-Italic.ttf",
+          "https://raw.githubusercontent.com/google/fonts/fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0/ofl/playfairdisplay/static/PlayfairDisplay-Regular.ttf"
+        ]
+      },
+      "faces": [
+        {
+          "id": "playfair-display-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "ttf",
+          "files": {
+            "latin": "playfair-display/400-normal.ttf"
+          }
+        },
+        {
+          "id": "playfair-display-700",
+          "weight": 700,
+          "style": "normal",
+          "fileExt": "ttf",
+          "files": {
+            "latin": "playfair-display/700-normal.ttf"
+          }
+        },
+        {
+          "id": "playfair-display-400-italic",
+          "weight": 400,
+          "style": "italic",
+          "fileExt": "ttf",
+          "files": {
+            "latin": "playfair-display/400-italic.ttf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ibm-plex-mono",
+      "family": "IBM Plex Mono",
+      "license": "OFL-1.1",
+      "licenseFile": "ibm-plex-mono/OFL.txt",
+      "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/OFL.txt",
+      "reservedFontName": true,
+      "source": {
+        "githubCommit": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+        "githubUrls": [
+          "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/IBMPlexMono-Medium.ttf",
+          "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+          "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/OFL.txt"
+        ]
+      },
+      "faces": [
+        {
+          "id": "ibm-plex-mono-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "ttf",
+          "files": {
+            "latin": "ibm-plex-mono/400-normal.ttf"
+          }
+        },
+        {
+          "id": "ibm-plex-mono-500",
+          "weight": 500,
+          "style": "normal",
+          "fileExt": "ttf",
+          "files": {
+            "latin": "ibm-plex-mono/500-normal.ttf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cutive-mono",
+      "family": "Cutive Mono",
+      "license": "OFL-1.1",
+      "licenseFile": "cutive-mono/OFL.txt",
+      "copyright": "Copyright 2012 The Cutive Project Authors (https://github.com/googlefonts/cutivemono)",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/cutive-mono/-/cutive-mono-6.0.0.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/cutive-mono",
+        "npmVersion": "6.0.0",
+        "npmIntegrity": "sha512-qsSGKOiacX6JvH+UFZvrOrC4FxhoDPyLD38WEfU9PUtEwPFKHzFUJtzFKnNBpZXkjnsKkWgL8lXgvUH4vR8YuA=="
+      },
+      "faces": [
+        {
+          "id": "cutive-mono-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "cutive-mono/latin-400-normal.woff2",
+            "latinExt": "cutive-mono/latin-ext-400-normal.woff2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "special-elite",
+      "family": "Special Elite",
+      "license": "Apache-2.0",
+      "licenseFile": "special-elite/LICENSE.txt",
+      "copyright": "Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). All rights reserved. Available under the Apache 2.0 licence. http://www.apache.org/licenses/LICENSE-2.0.html",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/special-elite/-/special-elite-6.0.0.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/special-elite",
+        "npmVersion": "6.0.0",
+        "npmIntegrity": "sha512-zM5+OO+f9zuxMZytiAk1fw0y+te/p+6Og3bQiYke7uu0MPTk6tLYgWmz/O/m+3Mta4QBPNC/l31uWikzIzueMg==",
+        "githubCommit": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+        "githubUrls": [
+          "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/specialelite/LICENSE.txt",
+          "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/specialelite/METADATA.pb"
+        ]
+      },
+      "faces": [
+        {
+          "id": "special-elite-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "special-elite/latin-400-normal.woff2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "permanent-marker",
+      "family": "Permanent Marker",
+      "license": "Apache-2.0",
+      "licenseFile": "permanent-marker/LICENSE.txt",
+      "copyright": "Copyright (c) 2010 by Font Diner, Inc. All rights reserved.",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/permanent-marker/-/permanent-marker-6.0.0.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/permanent-marker",
+        "npmVersion": "6.0.0",
+        "npmIntegrity": "sha512-2meK1nC2V1ibe1adZoaxQMtqJkQbJ/QdUjUEyq+l2vRwbm7jKfNUWmhqfjuiWgS0JPsiqZ7lZvdHG0aQPwQdFQ==",
+        "githubCommit": "d50d12f162efc7bde4ce60f64b03949c56c9f317",
+        "githubUrls": [
+          "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/permanentmarker/LICENSE.txt",
+          "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/apache/permanentmarker/METADATA.pb"
+        ]
+      },
+      "faces": [
+        {
+          "id": "permanent-marker-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "permanent-marker/latin-400-normal.woff2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rubik-spray-paint",
+      "family": "Rubik Spray Paint",
+      "license": "OFL-1.1",
+      "licenseFile": "rubik-spray-paint/OFL.txt",
+      "copyright": "Copyright 2020 The Rubik Filtered Project Authors (https://https://github.com/NaN-xyz/Rubik-Filtered)",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/rubik-spray-paint/-/rubik-spray-paint-6.0.0.tgz",
+      "reservedFontName": false,
+      "source": {
+        "npmPackage": "@fontsource/rubik-spray-paint",
+        "npmVersion": "6.0.0",
+        "npmIntegrity": "sha512-ZjFYCzPAYZAsKbJuIx4AyQ9X6yR+bXfadgYZ01sI5LRz1fBRogtos9KNezluMekhbTh9Y0/UpHbBuiNMVge6jQ=="
+      },
+      "faces": [
+        {
+          "id": "rubik-spray-paint-400",
+          "weight": 400,
+          "style": "normal",
+          "fileExt": "woff2",
+          "files": {
+            "latin": "rubik-spray-paint/latin-400-normal.woff2",
+            "latinExt": "rubik-spray-paint/latin-ext-400-normal.woff2"
+          }
+        }
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "anton/latin-400-normal.woff2",
+      "sha256": "5868ee5347e6afb5110fc453ff8d67da63da7cfc26f8af48c865177a45731a45",
+      "bytes": 19640,
+      "fontId": "anton-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/anton/-/anton-6.0.1.tgz",
+      "sourceIntegrity": "sha512-Q4ARCWar+8SAZU9pR9jDArUT/jvcDAvuZdZc9BcHxGLscmwXAFpMdpivMuQ9eA/sFTdXKPLs6mbZA3HGMhDrcA=="
+    },
+    {
+      "path": "anton/latin-ext-400-normal.woff2",
+      "sha256": "93176200b3016201178062107c4d3c56f1098ab129fbde9e533a742bd3fdb42a",
+      "bytes": 28988,
+      "fontId": "anton-400",
+      "subset": "latin-ext",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/anton/-/anton-6.0.1.tgz",
+      "sourceIntegrity": "sha512-Q4ARCWar+8SAZU9pR9jDArUT/jvcDAvuZdZc9BcHxGLscmwXAFpMdpivMuQ9eA/sFTdXKPLs6mbZA3HGMhDrcA=="
+    },
+    {
+      "path": "archivo-black/latin-400-normal.woff2",
+      "sha256": "01b6aba2cf7d634ae81c203d7fb94f44743d2c0bedcf8749a84d0f7b796f7537",
+      "bytes": 18120,
+      "fontId": "archivo-black-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/archivo-black/-/archivo-black-6.0.0.tgz",
+      "sourceIntegrity": "sha512-cdJsNTgvP6RExNDE3mAhrbZ4sGH6a4ohMViL/AOSGJZdeph7xAAyjRkNthtAR2NRvAhhxnPDa8Mv9hJZe6UxTA=="
+    },
+    {
+      "path": "archivo-black/latin-ext-400-normal.woff2",
+      "sha256": "d0fef9e9776735c7956ea5a052a84712791e5c5a79e220881a145cc637db1d1f",
+      "bytes": 13564,
+      "fontId": "archivo-black-400",
+      "subset": "latin-ext",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/archivo-black/-/archivo-black-6.0.0.tgz",
+      "sourceIntegrity": "sha512-cdJsNTgvP6RExNDE3mAhrbZ4sGH6a4ohMViL/AOSGJZdeph7xAAyjRkNthtAR2NRvAhhxnPDa8Mv9hJZe6UxTA=="
+    },
+    {
+      "path": "bricolage-grotesque/latin-400-normal.woff2",
+      "sha256": "13c1c1acff8fcadfa017db6b10b1fc5ad4bb81222616a3c7391ad6bde33b6645",
+      "bytes": 24756,
+      "fontId": "bricolage-grotesque-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/bricolage-grotesque/-/bricolage-grotesque-6.0.1.tgz",
+      "sourceIntegrity": "sha512-1TgYdnajtn9+3VNqgBfjPYEidg1ZZ0UK+uw1dO3ZqXp8OjJgv6v9s/qRafZItevbvZb+pt6025lAjUdBAho4Lg=="
+    },
+    {
+      "path": "bricolage-grotesque/latin-700-normal.woff2",
+      "sha256": "6c7c2d83445fefc2d7c0f155859c8e7d4853c23e0619eca5f424eb4d120fbd20",
+      "bytes": 24468,
+      "fontId": "bricolage-grotesque-700",
+      "subset": "latin",
+      "weight": 700,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/bricolage-grotesque/-/bricolage-grotesque-6.0.1.tgz",
+      "sourceIntegrity": "sha512-1TgYdnajtn9+3VNqgBfjPYEidg1ZZ0UK+uw1dO3ZqXp8OjJgv6v9s/qRafZItevbvZb+pt6025lAjUdBAho4Lg=="
+    },
+    {
+      "path": "bricolage-grotesque/latin-ext-400-normal.woff2",
+      "sha256": "ea501695b87c883519d3fc2ebddedfed983cd8859d5f0789cc73baa95894b6de",
+      "bytes": 9664,
+      "fontId": "bricolage-grotesque-400",
+      "subset": "latin-ext",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/bricolage-grotesque/-/bricolage-grotesque-6.0.1.tgz",
+      "sourceIntegrity": "sha512-1TgYdnajtn9+3VNqgBfjPYEidg1ZZ0UK+uw1dO3ZqXp8OjJgv6v9s/qRafZItevbvZb+pt6025lAjUdBAho4Lg=="
+    },
+    {
+      "path": "bricolage-grotesque/latin-ext-700-normal.woff2",
+      "sha256": "329e92f58b5f1e49c3aa23b85f08a42d97d3c1ff6ad7e3c8c49bbcd37f53bc6c",
+      "bytes": 9672,
+      "fontId": "bricolage-grotesque-700",
+      "subset": "latin-ext",
+      "weight": 700,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/bricolage-grotesque/-/bricolage-grotesque-6.0.1.tgz",
+      "sourceIntegrity": "sha512-1TgYdnajtn9+3VNqgBfjPYEidg1ZZ0UK+uw1dO3ZqXp8OjJgv6v9s/qRafZItevbvZb+pt6025lAjUdBAho4Lg=="
+    },
+    {
+      "path": "cutive-mono/latin-400-normal.woff2",
+      "sha256": "3ecb45f1581780dbbf157343e52acd48f64b60a57655aa32728b34d05fad1eae",
+      "bytes": 21180,
+      "fontId": "cutive-mono-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/cutive-mono/-/cutive-mono-6.0.0.tgz",
+      "sourceIntegrity": "sha512-qsSGKOiacX6JvH+UFZvrOrC4FxhoDPyLD38WEfU9PUtEwPFKHzFUJtzFKnNBpZXkjnsKkWgL8lXgvUH4vR8YuA=="
+    },
+    {
+      "path": "cutive-mono/latin-ext-400-normal.woff2",
+      "sha256": "cc64f1d051061db69a53de9a0b182808c3aacb99acf34d52d340b81acbd3f784",
+      "bytes": 16092,
+      "fontId": "cutive-mono-400",
+      "subset": "latin-ext",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/cutive-mono/-/cutive-mono-6.0.0.tgz",
+      "sourceIntegrity": "sha512-qsSGKOiacX6JvH+UFZvrOrC4FxhoDPyLD38WEfU9PUtEwPFKHzFUJtzFKnNBpZXkjnsKkWgL8lXgvUH4vR8YuA=="
+    },
+    {
+      "path": "ibm-plex-mono/400-normal.ttf",
+      "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+      "bytes": 135580,
+      "fontId": "ibm-plex-mono-400",
+      "subset": "full",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+      "sourceIntegrity": "sha256-6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    },
+    {
+      "path": "ibm-plex-mono/500-normal.ttf",
+      "sha256": "a9b4c49bb299e05b5f6c481e7fb5e78943d2793249a0c8874ab574a2d1ea6755",
+      "bytes": 136704,
+      "fontId": "ibm-plex-mono-500",
+      "subset": "full",
+      "weight": 500,
+      "style": "normal",
+      "fileExt": "ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexmono/IBMPlexMono-Medium.ttf",
+      "sourceIntegrity": "sha256-a9b4c49bb299e05b5f6c481e7fb5e78943d2793249a0c8874ab574a2d1ea6755"
+    },
+    {
+      "path": "permanent-marker/latin-400-normal.woff2",
+      "sha256": "efadde12cf1f8adb4f91bb2c7c76b21209569d7735b0712589e9df7f1beb833f",
+      "bytes": 27196,
+      "fontId": "permanent-marker-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/permanent-marker/-/permanent-marker-6.0.0.tgz",
+      "sourceIntegrity": "sha512-2meK1nC2V1ibe1adZoaxQMtqJkQbJ/QdUjUEyq+l2vRwbm7jKfNUWmhqfjuiWgS0JPsiqZ7lZvdHG0aQPwQdFQ=="
+    },
+    {
+      "path": "playfair-display/400-italic.ttf",
+      "sha256": "f658325ffab1a9f9ce0bdcd2cfc2f7d6ac144bf92a49580eb70913732825a3e2",
+      "bytes": 213028,
+      "fontId": "playfair-display-400-italic",
+      "subset": "full",
+      "weight": 400,
+      "style": "italic",
+      "fileExt": "ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0/ofl/playfairdisplay/static/PlayfairDisplay-Italic.ttf",
+      "sourceIntegrity": "sha256-f658325ffab1a9f9ce0bdcd2cfc2f7d6ac144bf92a49580eb70913732825a3e2"
+    },
+    {
+      "path": "playfair-display/400-normal.ttf",
+      "sha256": "844b4c3b02e307318abb61d8ebd55bfb8e19304515075fd8af06af099480191e",
+      "bytes": 210208,
+      "fontId": "playfair-display-400",
+      "subset": "full",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0/ofl/playfairdisplay/static/PlayfairDisplay-Regular.ttf",
+      "sourceIntegrity": "sha256-844b4c3b02e307318abb61d8ebd55bfb8e19304515075fd8af06af099480191e"
+    },
+    {
+      "path": "playfair-display/700-normal.ttf",
+      "sha256": "37fcc00a7503976693088bed271e64ce34fca5119181da9acf5b74bd59da8c7e",
+      "bytes": 213592,
+      "fontId": "playfair-display-700",
+      "subset": "full",
+      "weight": 700,
+      "style": "normal",
+      "fileExt": "ttf",
+      "sourceUrl": "https://raw.githubusercontent.com/google/fonts/fbfca6e0a39416f6b2c6c955b6591888c0f4b2b0/ofl/playfairdisplay/static/PlayfairDisplay-Bold.ttf",
+      "sourceIntegrity": "sha256-37fcc00a7503976693088bed271e64ce34fca5119181da9acf5b74bd59da8c7e"
+    },
+    {
+      "path": "rubik-spray-paint/latin-400-normal.woff2",
+      "sha256": "d08d7ba5e69de58311a00ac7aefc81491fcab58affffde918694e208c68543e8",
+      "bytes": 120352,
+      "fontId": "rubik-spray-paint-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/rubik-spray-paint/-/rubik-spray-paint-6.0.0.tgz",
+      "sourceIntegrity": "sha512-ZjFYCzPAYZAsKbJuIx4AyQ9X6yR+bXfadgYZ01sI5LRz1fBRogtos9KNezluMekhbTh9Y0/UpHbBuiNMVge6jQ=="
+    },
+    {
+      "path": "rubik-spray-paint/latin-ext-400-normal.woff2",
+      "sha256": "c2d926a27a1cab231c7999e68c8f71680cd10f9786cb887169d09f1fe922fbb9",
+      "bytes": 62608,
+      "fontId": "rubik-spray-paint-400",
+      "subset": "latin-ext",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/rubik-spray-paint/-/rubik-spray-paint-6.0.0.tgz",
+      "sourceIntegrity": "sha512-ZjFYCzPAYZAsKbJuIx4AyQ9X6yR+bXfadgYZ01sI5LRz1fBRogtos9KNezluMekhbTh9Y0/UpHbBuiNMVge6jQ=="
+    },
+    {
+      "path": "special-elite/latin-400-normal.woff2",
+      "sha256": "8f5added68672abf0ba7d47ec93b6ac2d155651389bb984b7c7bca4f2f1d84cf",
+      "bytes": 53016,
+      "fontId": "special-elite-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/special-elite/-/special-elite-6.0.0.tgz",
+      "sourceIntegrity": "sha512-zM5+OO+f9zuxMZytiAk1fw0y+te/p+6Og3bQiYke7uu0MPTk6tLYgWmz/O/m+3Mta4QBPNC/l31uWikzIzueMg=="
+    },
+    {
+      "path": "syne/latin-400-normal.woff2",
+      "sha256": "c181904ba556730be06c9347e4f3d300f539ce1bcc794d063d8e95d003c8fda6",
+      "bytes": 12440,
+      "fontId": "syne-400",
+      "subset": "latin",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/syne/-/syne-6.0.0.tgz",
+      "sourceIntegrity": "sha512-sun/M+dGil8YI9FEQ3ET6IfZsgoUXnzQQyeQQu0WKdaWG0r9vqQ+i7x2x0rdl6qfa8KBWTZj7jsbmQqCA9Y1pA=="
+    },
+    {
+      "path": "syne/latin-700-normal.woff2",
+      "sha256": "005c338f195f79d270d4dc8e24e9edb1d7e500507a4d8d247d2492e390acb1c5",
+      "bytes": 13468,
+      "fontId": "syne-700",
+      "subset": "latin",
+      "weight": 700,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/syne/-/syne-6.0.0.tgz",
+      "sourceIntegrity": "sha512-sun/M+dGil8YI9FEQ3ET6IfZsgoUXnzQQyeQQu0WKdaWG0r9vqQ+i7x2x0rdl6qfa8KBWTZj7jsbmQqCA9Y1pA=="
+    },
+    {
+      "path": "syne/latin-ext-400-normal.woff2",
+      "sha256": "9258d6b7330458df39aaa3fd0af045b3e2b65f3e6b7eedf29b5d99650e8748ba",
+      "bytes": 5472,
+      "fontId": "syne-400",
+      "subset": "latin-ext",
+      "weight": 400,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/syne/-/syne-6.0.0.tgz",
+      "sourceIntegrity": "sha512-sun/M+dGil8YI9FEQ3ET6IfZsgoUXnzQQyeQQu0WKdaWG0r9vqQ+i7x2x0rdl6qfa8KBWTZj7jsbmQqCA9Y1pA=="
+    },
+    {
+      "path": "syne/latin-ext-700-normal.woff2",
+      "sha256": "e7f0b18cf3b0f2aa9bc36522ff3a47828dc287522e442a1442cda6de34ac7713",
+      "bytes": 5640,
+      "fontId": "syne-700",
+      "subset": "latin-ext",
+      "weight": 700,
+      "style": "normal",
+      "fileExt": "woff2",
+      "sourceUrl": "https://registry.npmjs.org/@fontsource/syne/-/syne-6.0.0.tgz",
+      "sourceIntegrity": "sha512-sun/M+dGil8YI9FEQ3ET6IfZsgoUXnzQQyeQQu0WKdaWG0r9vqQ+i7x2x0rdl6qfa8KBWTZj7jsbmQqCA9Y1pA=="
+    }
+  ]
+}
