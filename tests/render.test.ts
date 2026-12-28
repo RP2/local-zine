@@ -257,9 +257,9 @@ describe('sheet renderer', () => {
     const { ctx } = render();
     const cut = cutLineMm('letter');
 
-    expect(
-      ctx.lines.some((call) => call.style === SHEET_COLORS.paper),
-    ).toBe(false);
+    expect(ctx.lines.some((call) => call.style === SHEET_COLORS.paper)).toBe(
+      false,
+    );
 
     const line = ctx.lines.find((call) => call.style === SHEET_COLORS.cut);
     expect(line?.points[0].x).toBeCloseTo(cut.x, 10);
@@ -516,9 +516,7 @@ describe('sheet renderer', () => {
     const ink = ctx.lines.filter((call) => call.style === SHEET_COLORS.ink);
     expect(ink).toHaveLength(0);
 
-    const paper = ctx.lines.filter(
-      (call) => call.style === SHEET_COLORS.paper,
-    );
+    const paper = ctx.lines.filter((call) => call.style === SHEET_COLORS.paper);
     expect(paper).toHaveLength(0);
   });
 
@@ -537,9 +535,7 @@ describe('sheet renderer', () => {
     const sheet = sheetSizeMm('letter');
     const panel = panelRectMm('letter', 0, 0);
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, {
       widthPx,
@@ -552,12 +548,9 @@ describe('sheet renderer', () => {
       }),
     });
 
-    const folds = ctx.lines.filter(
-      (call) => call.style === SHEET_COLORS.fold,
-    );
+    const folds = ctx.lines.filter((call) => call.style === SHEET_COLORS.fold);
     const gutter = folds.find(
-      (call) =>
-        Math.abs(call.points[0].x - panel.width * 3) < 1e-9,
+      (call) => Math.abs(call.points[0].x - panel.width * 3) < 1e-9,
     );
 
     expect(gutter).toBeDefined();
@@ -570,9 +563,7 @@ describe('sheet renderer', () => {
     const sheet = sheetSizeMm('letter');
     const ctx = new FakeContext();
     const widthPx = 1400;
-    const heightPx = Math.round(
-      (widthPx * sheet.heightMm) / sheet.widthMm,
-    );
+    const heightPx = Math.round((widthPx * sheet.heightMm) / sheet.widthMm);
 
     renderSheet(ctx, manifest, {
       widthPx,

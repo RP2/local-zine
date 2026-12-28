@@ -225,53 +225,47 @@ export function renderSheet(
     ctx.strokeStyle = SHEET_COLORS.fold;
     ctx.lineWidth = hairline * 1.1;
 
-  if (print) {
-    // A spread image should not have a guide printed through it. Keep the
-    // crease on the other row, and keep the full line when no spread uses it.
-    const coveredRows = new Map<number, Set<number>>();
-    for (const id of SPREAD_IDS) {
-      if (!manifest.spreads[id]?.mediaId) continue;
-      const [first, second] = SPREAD_PAGES[id];
-      const a = panelForPage(first);
-      const b = panelForPage(second);
-      const col = Math.max(a.col, b.col);
-      const rows = coveredRows.get(col) ?? new Set<number>();
-      rows.add(a.row);
-      coveredRows.set(col, rows);
+    if (print) {
+      // A spread image should not have a guide printed through it. Keep the
+      // crease on the other row, and keep the full line when no spread uses it.
+      const coveredRows = new Map<number, Set<number>>();
+      for (const id of SPREAD_IDS) {
+        if (!manifest.spreads[id]?.mediaId) continue;
+        const [first, second] = SPREAD_PAGES[id];
+        const a = panelForPage(first);
+        const b = panelForPage(second);
+        const col = Math.max(a.col, b.col);
+        const rows = coveredRows.get(col) ?? new Set<number>();
+        rows.add(a.row);
+        coveredRows.set(col, rows);
+      }
+
+      for (let col = 1; col < COLUMNS; col += 1) {
+        const x = col * panel.widthMm;
+        const rows = coveredRows.get(col);
+        if (!rows) {
+          line(ctx, x, 0, x, sheet.heightMm);
+          continue;
+        }
+        for (let row = 0; row < ROWS; row += 1) {
+          if (rows.has(row)) continue;
+          line(ctx, x, row * panel.heightMm, x, (row + 1) * panel.heightMm);
+        }
+      }
+      line(ctx, 0, sheet.heightMm / 2, sheet.widthMm, sheet.heightMm / 2);
+    } else {
+      line(ctx, 0, sheet.heightMm / 2, sheet.widthMm, sheet.heightMm / 2);
+      line(ctx, sheet.widthMm / 2, 0, sheet.widthMm / 2, sheet.heightMm);
     }
 
-    for (let col = 1; col < COLUMNS; col += 1) {
-      const x = col * panel.widthMm;
-      const rows = coveredRows.get(col);
-      if (!rows) {
-        line(ctx, x, 0, x, sheet.heightMm);
-        continue;
-      }
-      for (let row = 0; row < ROWS; row += 1) {
-        if (rows.has(row)) continue;
-        line(
-          ctx,
-          x,
-          row * panel.heightMm,
-          x,
-          (row + 1) * panel.heightMm,
-        );
-      }
-    }
-    line(ctx, 0, sheet.heightMm / 2, sheet.widthMm, sheet.heightMm / 2);
-  } else {
-    line(ctx, 0, sheet.heightMm / 2, sheet.widthMm, sheet.heightMm / 2);
-    line(ctx, sheet.widthMm / 2, 0, sheet.widthMm / 2, sheet.heightMm);
-  }
+    const cut = cutLineMm(manifest.paper);
 
-  const cut = cutLineMm(manifest.paper);
-
-  // No paper halo: the red line sits directly on the artwork. Export uses
-  // the same dotted rhythm and weight as the folds, so it stays subtle.
-  ctx.setLineDash(print ? [1.6, 1.6] : [2, 1.5]);
-  ctx.strokeStyle = SHEET_COLORS.cut;
-  ctx.lineWidth = hairline * (print ? 1.1 : 2);
-  line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
+    // No paper halo: the red line sits directly on the artwork. Export uses
+    // the same dotted rhythm and weight as the folds, so it stays subtle.
+    ctx.setLineDash(print ? [1.6, 1.6] : [2, 1.5]);
+    ctx.strokeStyle = SHEET_COLORS.cut;
+    ctx.lineWidth = hairline * (print ? 1.1 : 2);
+    line(ctx, cut.x, cut.y, cut.x + cut.length, cut.y);
   }
 
   ctx.restore();
