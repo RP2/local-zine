@@ -10,6 +10,8 @@ export interface ImageLayoutInput {
   panY: number;
   zoom?: number;
   rotation?: ImageRotation;
+  /** Blend from contain (0) to cover (1). Overrides fit when given. */
+  fill?: number;
 }
 
 export interface ImageLayout {
@@ -42,6 +44,11 @@ function normalizeRotation(value: number | undefined): ImageRotation {
   return value === 90 || value === 180 || value === 270 ? value : 0;
 }
 
+function clampFill(value: number): number {
+  if (Number.isNaN(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
 /**
  * Place an image inside a panel. Pan is always -1..1: -1 aligns the
  * left/top edge, +1 aligns the right/bottom edge, 0 centres.
@@ -58,14 +65,27 @@ export function layoutImage(input: ImageLayoutInput): ImageLayout {
   const imageWidth = quarter ? input.imageHeight : input.imageWidth;
   const imageHeight = quarter ? input.imageWidth : input.imageHeight;
 
-  const baseScale =
-    input.fit === 'cover'
-      ? Math.max(input.panelWidth / imageWidth, input.panelHeight / imageHeight)
-      : Math.min(
-          input.panelWidth / imageWidth,
-          input.panelHeight / imageHeight,
-        );
-  const scale = baseScale * zoom;
+  const fill =
+    input.fill === undefined
+      ? input.fit === 'cover'
+        ? 1
+        : 0
+      : clampFill(input.fill);
+  const containScale = Math.min(
+    input.panelWidth / imageWidth,
+    input.panelHeight / imageHeight,
+  );
+  const coverScale = Math.max(
+    input.panelWidth / imageWidth,
+    input.panelHeight / imageHeight,
+  );
+  const fillScale =
+    fill === 0
+      ? containScale
+      : fill === 1
+        ? coverScale
+        : containScale + (coverScale - containScale) * fill;
+  const scale = fillScale * zoom;
 
   const width = imageWidth * scale;
   const height = imageHeight * scale;
@@ -84,6 +104,44 @@ export function layoutImage(input: ImageLayoutInput): ImageLayout {
     drawWidth: quarter ? height : width,
     drawHeight: quarter ? width : height,
   };
+}
+
+export interface ImageDrawCall {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  drawWidth: number;
+  drawHeight: number;
+  rotationRad: number;
+  cx: number;
+  cy: number;
+  scale: number;
+}
+
+/**
+ * Draw geometry matching legacy drawImageBlock: rotate drawWidth × drawHeight
+ * about (cx, cy) by rotationRad (at rotation 0, an axis-aligned draw at x, y).
+ */
+export function computeImageDrawCall(input: ImageLayoutInput): ImageDrawCall {
+  const layout = layoutImage(input);
+  return {
+    x: layout.x,
+    y: layout.y,
+    width: layout.width,
+    height: layout.height,
+    drawWidth: layout.drawWidth,
+    drawHeight: layout.drawHeight,
+    rotationRad: (layout.rotation * Math.PI) / 180,
+    cx: layout.x + layout.width / 2,
+    cy: layout.y + layout.height / 2,
+    scale: layout.scale,
+  };
+}
+
+/** Effective pixels per inch from millimetres per source pixel. */
+export function effectivePpi(scaleMmPerPx: number): number {
+  return 25.4 / scaleMmPerPx;
 }
 
 export interface PanDragInput {
