@@ -1,21 +1,23 @@
 import { z } from 'zod';
+import {
+  coverWrapElementsSchema,
+  fontRefSchema,
+  pageContainerSchema,
+  spreadElementsSchema,
+  starterCoverTextElements,
+} from './elements';
+import type { PlacedElement } from './elements';
+import {
+  MEDIA_ID_PATTERN,
+  PAGE_IDS,
+  PAPER_SIZES,
+  SPREAD_IDS,
+  SPREAD_PAGES,
+} from './manifest-constants';
+import type { PageId, PaperSize, SpreadId } from './manifest-constants';
 
-/** Logical pages in reading order. */
-export const PAGE_IDS = [
-  'front-cover',
-  'p1',
-  'p2',
-  'p3',
-  'p4',
-  'p5',
-  'p6',
-  'back-cover',
-] as const;
-
-export type PageId = (typeof PAGE_IDS)[number];
-
-export const PAPER_SIZES = ['letter', 'a4'] as const;
-export type PaperSize = (typeof PAPER_SIZES)[number];
+export { MEDIA_ID_PATTERN, PAGE_IDS, PAPER_SIZES, SPREAD_IDS, SPREAD_PAGES };
+export type { PageId, PaperSize, SpreadId };
 
 export const FIT_MODES = ['cover', 'contain'] as const;
 export type FitMode = (typeof FIT_MODES)[number];
@@ -28,18 +30,6 @@ export type CaptionSize = (typeof CAPTION_SIZES)[number];
 
 export const IMAGE_ROTATIONS = [0, 90, 180, 270] as const;
 export type ImageRotation = (typeof IMAGE_ROTATIONS)[number];
-
-/** Interior spreads. Covers stay single pages. */
-export const SPREAD_IDS = ['p1-p2', 'p3-p4', 'p5-p6'] as const;
-export type SpreadId = (typeof SPREAD_IDS)[number];
-
-export const SPREAD_PAGES: Record<SpreadId, readonly [PageId, PageId]> = {
-  'p1-p2': ['p1', 'p2'],
-  'p3-p4': ['p3', 'p4'],
-  'p5-p6': ['p5', 'p6'],
-};
-
-export const MEDIA_ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
 
 const imageStateSchema = z.object({
   mediaId: z.string().regex(MEDIA_ID_PATTERN).nullable().default(null),
@@ -176,4 +166,160 @@ export function createDefaultManifest(
 
 export function spreadForPage(page: PageId): SpreadId | undefined {
   return SPREAD_IDS.find((id) => SPREAD_PAGES[id].includes(page));
+}
+
+/** Raw v1/v2 input union used by the separate v3 migration path. */
+export const legacyManifestV1V2Schema = z.union([
+  manifestV1Schema,
+  manifestV2Schema,
+]);
+
+const mediaRefV3Schema = z.object({
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  mime: z.enum(['image/jpeg', 'image/png']),
+});
+
+const manifestV3ObjectSchema = z.object({
+  version: z.literal(3),
+  paper: z.enum(PAPER_SIZES),
+  meta: z.object({
+    title: z.string().default(''),
+    author: z.string().default(''),
+  }),
+  pages: z.object({
+    'front-cover': pageContainerSchema,
+    p1: pageContainerSchema,
+    p2: pageContainerSchema,
+    p3: pageContainerSchema,
+    p4: pageContainerSchema,
+    p5: pageContainerSchema,
+    p6: pageContainerSchema,
+    'back-cover': pageContainerSchema,
+  }),
+  spreads: z.object({
+    'p1-p2': spreadElementsSchema,
+    'p3-p4': spreadElementsSchema,
+    'p5-p6': spreadElementsSchema,
+  }),
+  coverWrap: coverWrapElementsSchema,
+  media: z
+    .record(z.string().regex(MEDIA_ID_PATTERN), mediaRefV3Schema)
+    .default(() => ({})),
+  fonts: z
+    .record(z.string().regex(/^[a-f0-9]{64}$/), fontRefSchema)
+    .default(() => ({})),
+});
+
+export const manifestV3Schema = manifestV3ObjectSchema.superRefine(
+  (manifest, ctx) => {
+    const elementIds = new Set<string>();
+
+    const visit = (
+      element: PlacedElement,
+      path: Array<string | number>,
+      scope: 'page' | 'spread' | 'cover-wrap',
+    ) => {
+      if (elementIds.has(element.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Duplicate element id: ${element.id}`,
+          path: [...path, 'id'],
+        });
+      } else {
+        elementIds.add(element.id);
+      }
+
+      if (scope !== 'page' && element.kind === 'stroke') {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Stroke elements are valid only in page scope.',
+          path: [...path, 'kind'],
+        });
+      }
+      if (
+        element.kind === 'qr' &&
+        Math.abs(element.height - element.width) >= 1e-6
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'QR element width and height must be equal.',
+          path: [...path, 'height'],
+        });
+      }
+      if (
+        element.kind === 'image' &&
+        element.mediaId !== null &&
+        !Object.prototype.hasOwnProperty.call(manifest.media, element.mediaId)
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Missing media reference: ${element.mediaId}`,
+          path: [...path, 'mediaId'],
+        });
+      }
+      if (element.kind === 'text' && element.fontId.length === 0) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Text element fontId must not be empty.',
+          path: [...path, 'fontId'],
+        });
+      }
+    };
+
+    for (const page of PAGE_IDS) {
+      manifest.pages[page].elements.forEach((element, index) =>
+        visit(element, ['pages', page, 'elements', index], 'page'),
+      );
+    }
+    for (const spread of SPREAD_IDS) {
+      manifest.spreads[spread].forEach((element, index) =>
+        visit(element, ['spreads', spread, index], 'spread'),
+      );
+    }
+    manifest.coverWrap.forEach((element, index) =>
+      visit(element, ['coverWrap', index], 'cover-wrap'),
+    );
+
+    for (const [id, font] of Object.entries(manifest.fonts)) {
+      if (font.hash !== id) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Font record key must equal its hash.',
+          path: ['fonts', id, 'hash'],
+        });
+      }
+    }
+  },
+);
+
+export type ZineManifestV3 = z.infer<typeof manifestV3Schema>;
+
+const V3_PANEL_MM: Record<PaperSize, { width: number; height: number }> = {
+  letter: { width: 279.4 / 4, height: 215.9 / 2 },
+  a4: { width: 297 / 4, height: 210 / 2 },
+};
+
+/** Create an empty v3 zine with classic starter boxes on the front cover. */
+export function createDefaultManifestV3(
+  paper: PaperSize = 'letter',
+): ZineManifestV3 {
+  const panel = V3_PANEL_MM[paper];
+  return manifestV3Schema.parse({
+    version: 3,
+    paper,
+    meta: {},
+    pages: Object.fromEntries(
+      PAGE_IDS.map((id) => [
+        id,
+        {
+          elements:
+            id === 'front-cover'
+              ? starterCoverTextElements(panel.width, panel.height)
+              : [],
+        },
+      ]),
+    ),
+    spreads: {},
+  });
 }

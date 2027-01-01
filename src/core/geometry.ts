@@ -1,5 +1,8 @@
-import { PAGE_IDS, SPREAD_PAGES } from './schema';
-import type { PageId, PaperSize, SpreadId } from './schema';
+import { multiply, rotationDeg, translation } from './affine';
+import type { Matrix } from './affine';
+import type { Scope } from './elements';
+import { PAGE_IDS, SPREAD_PAGES } from './manifest-constants';
+import type { PageId, PaperSize, SpreadId } from './manifest-constants';
 
 export interface SizeMm {
   widthMm: number;
@@ -152,6 +155,68 @@ export function spreadRectMm(paper: PaperSize, spread: SpreadId): Rect {
     panelRectMm(paper, b.col, b.row),
   );
 }
+
+/** The continuous back-cover/front-cover surface on the imposed sheet. */
+export function coverWrapRectMm(paper: PaperSize): Rect {
+  const back = panelForPage('back-cover');
+  const front = panelForPage('front-cover');
+  return unionRect(
+    panelRectMm(paper, back.col, back.row),
+    panelRectMm(paper, front.col, front.row),
+  );
+}
+
+/** Physical sheet rectangle corresponding to an element scope. */
+export function scopeRectMm(paper: PaperSize, scope: Scope): Rect {
+  if (scope.type === 'page') {
+    const panel = panelForPage(scope.page);
+    return panelRectMm(paper, panel.col, panel.row);
+  }
+  if (scope.type === 'spread') return spreadRectMm(paper, scope.spread);
+  return coverWrapRectMm(paper);
+}
+
+/**
+ * Map upright scope-local millimetres to imposed-sheet millimetres.
+ * This is the affine equivalent of legacy render.ts `withPanel`.
+ */
+export function scopeToSheetMatrix(paper: PaperSize, scope: Scope): Matrix {
+  const rect = scopeRectMm(paper, scope);
+  const rotation =
+    scope.type === 'cover-wrap'
+      ? 0
+      : panelForPage(
+          scope.type === 'page' ? scope.page : SPREAD_PAGES[scope.spread][0],
+        ).rotation;
+
+  return multiply(
+    translation(rect.x + rect.width / 2, rect.y + rect.height / 2),
+    multiply(
+      rotationDeg(rotation),
+      translation(-rect.width / 2, -rect.height / 2),
+    ),
+  );
+}
+
+/** Map one page's upright local coordinates to its imposed panel. */
+export function pageUprightToSheetMatrix(
+  paper: PaperSize,
+  pageId: PageId,
+): Matrix {
+  return scopeToSheetMatrix(paper, { type: 'page', page: pageId });
+}
+
+export type BookPreviewView =
+  { kind: 'page'; page: PageId } | { kind: 'spread'; spread: SpreadId };
+
+/** Facing views in logical reading order. */
+export const BOOK_PREVIEW_VIEWS = [
+  { kind: 'page', page: 'front-cover' },
+  { kind: 'spread', spread: 'p1-p2' },
+  { kind: 'spread', spread: 'p3-p4' },
+  { kind: 'spread', spread: 'p5-p6' },
+  { kind: 'page', page: 'back-cover' },
+] as const satisfies readonly BookPreviewView[];
 
 export function placementAt(col: number, row: number): Panel | undefined {
   return IMPOSITION.find((entry) => entry.col === col && entry.row === row);
