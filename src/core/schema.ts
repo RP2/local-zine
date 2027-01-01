@@ -323,3 +323,5 @@ export function createDefaultManifestV3(
     spreads: {},
   });
 }
+
+export { migrateToV3, parseManifestV3 } from './migrate';
